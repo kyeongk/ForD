@@ -69,9 +69,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	values(#{userid},#{userpw},#{uname},#{userEmail},#{provider},#{emailVerified})
 </insert>
 
-<!-- 이메일 인증 완료 표시 -->
+<!-- 이메일 인증 완료 표시. 확인된 바로 그 이메일이 지금도 회원의 이메일일 때만 표시한다
+     (확인하는 사이에 이메일을 다른 주소로 바꿔서, 확인하지 않은 주소가 인증된 것처럼 되는 일을 막는다) -->
 <update id="markEmailVerified">
-	update member_tbl set emailVerified=1 where userid=#{userid}
+	update member_tbl set emailVerified=1 where userid=#{userid} and userEmail=#{userEmail}
 </update>
 
 <!-- 회원에 소셜 계정 연결 / 해제 / 조회 -->

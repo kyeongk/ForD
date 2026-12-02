@@ -150,6 +150,8 @@ $(document).ready(function(e){
 			if(result=="sent"){
 				$("#emailcodecheck").html("저장된 이메일로 인증번호를 보냈습니다. 10분 안에 입력해주세요.");
 				$("#emailCodeInput").focus();
+			}else if(result=="locked"){
+				$("#emailcodecheck").html("인증번호를 여러 번 틀렸습니다. 30분 뒤에 다시 받을 수 있습니다.");
 			}else if(result=="wait"){
 				$("#emailcodecheck").html("방금 보냈습니다. 1분 뒤에 다시 받을 수 있습니다.");
 			}else if(result=="limit"){

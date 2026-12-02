@@ -35,6 +35,11 @@ public class SocialAccountService {
 		if(member==null||member.isSocial()) {
 			return LinkResult.CANNOT_LINK;
 		}
+		//연결을 제안한 근거는 "제공자가 확인해 준 이메일 = 이 회원의 이메일"이었다.
+		//기다리는 사이에 회원의 이메일이 바뀌었다면 그 근거가 사라졌으므로 연결하지 않는다
+		if(pending.email()==null||!pending.email().equalsIgnoreCase(member.getUserEmail())) {
+			return LinkResult.CANNOT_LINK;
+		}
 		if(rawPassword==null||!passwordEncoder.matches(rawPassword, member.getUserpw())) {
 			return LinkResult.WRONG_PASSWORD;
 		}
@@ -48,7 +53,7 @@ public class SocialAccountService {
 		}
 		memberMapper.linkSocial(member.getUserid(), pending.provider(), pending.providerId());
 		//제공자가 확인해 준 이메일의 주인이 이 계정의 비밀번호도 알고 있으므로, 이 회원의 이메일도 인증된 것으로 본다
-		memberMapper.markEmailVerified(member.getUserid());
+		memberMapper.markEmailVerified(member.getUserid(), pending.email());
 		mailService.sendSocialLinkedNotice(member.getUserEmail(), member.getUserid(), SocialProfile.label(pending.provider()));
 		return LinkResult.LINKED;
 	}

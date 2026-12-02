@@ -37,7 +37,7 @@ public class EmailController {
 
 	private EmailCodeService emailCodes;
 	private MailService mailService;
-	private SendLimiter sendLimiter;
+	private SendLimiter limiter;
 	private MemberMapper memberMapper;
 	private PasswordEncoder passwordEncoder;
 	private PersistentTokenRepository rememberMeTokens;
@@ -46,6 +46,7 @@ public class EmailController {
 		return switch(result) {
 			case SENT -> "sent";
 			case TOO_SOON -> "wait";
+			case LOCKED -> "locked";
 			case MAIL_OFF -> "off";
 			case FAILED -> "fail";
 		};
@@ -66,7 +67,7 @@ public class EmailController {
 		if(!SignUpValidator.isValidEmail(userEmail)) {
 			return "invalid";
 		}
-		if(!sendLimiter.allow(request.getRemoteAddr())) {
+		if(!limiter.allowSend(request.getRemoteAddr())) {
 			return "limit";
 		}
 		MemberVO probe=new MemberVO();
@@ -79,7 +80,11 @@ public class EmailController {
 
 	@ResponseBody
 	@PostMapping("/member/email/check")
-	public String checkForSignUp(@RequestParam("userEmail") String userEmail, @RequestParam("code") String code, HttpSession session) {
+	public String checkForSignUp(@RequestParam("userEmail") String userEmail, @RequestParam("code") String code,
+			HttpSession session, HttpServletRequest request) {
+		if(!limiter.allowCheck(request.getRemoteAddr())) {
+			return "limit";
+		}
 		CheckResult result=emailCodes.check(userEmail, EmailCodeService.SIGNUP, code);
 		if(result==CheckResult.OK) {
 			session.setAttribute(VERIFIED_SIGNUP_EMAIL, userEmail);
@@ -97,7 +102,7 @@ public class EmailController {
 		if(member.getUserEmail()==null||member.isEmailVerified()) {
 			return "invalid";
 		}
-		if(!sendLimiter.allow(request.getRemoteAddr())) {
+		if(!limiter.allowSend(request.getRemoteAddr())) {
 			return "limit";
 		}
 		return sendResult(emailCodes.send(member.getUserEmail(), EmailCodeService.VERIFY));
@@ -106,14 +111,19 @@ public class EmailController {
 	@ResponseBody
 	@PostMapping("/member/email/checkMine")
 	@PreAuthorize("isAuthenticated()")
-	public String checkForMine(@RequestParam("code") String code, Principal principal) {
+	public String checkForMine(@RequestParam("code") String code, Principal principal, HttpServletRequest request) {
+		if(!limiter.allowCheck(request.getRemoteAddr())) {
+			return "limit";
+		}
 		MemberVO member=memberMapper.read(principal.getName());
 		if(member.getUserEmail()==null) {
 			return "expired";
 		}
-		CheckResult result=emailCodes.check(member.getUserEmail(), EmailCodeService.VERIFY, code);
-		if(result==CheckResult.OK) {
-			memberMapper.markEmailVerified(member.getUserid());
+		String email=member.getUserEmail();
+		CheckResult result=emailCodes.check(email, EmailCodeService.VERIFY, code);
+		//인증번호를 받은 그 이메일이 지금도 회원의 이메일일 때만 인증 표시를 한다(확인하는 사이에 이메일을 바꿨다면 표시되지 않는다)
+		if(result==CheckResult.OK&&memberMapper.markEmailVerified(member.getUserid(), email)!=1) {
+			return "expired";
 		}
 		return checkResult(result);
 	}
@@ -133,7 +143,7 @@ public class EmailController {
 		if(!mailService.isEnabled()) {
 			return "off";
 		}
-		if(!sendLimiter.allow(request.getRemoteAddr())) {
+		if(!limiter.allowSend(request.getRemoteAddr())) {
 			return "limit";
 		}
 		MemberVO member=resettableMember(userid, userEmail);
@@ -143,27 +153,29 @@ public class EmailController {
 		return "sent";
 	}
 
+	//실패는 이유를 구분하지 않고 "fail" 하나로 답한다.
+	//"없는 회원"과 "인증번호가 틀림"을 다르게 답하면, 위에서 숨긴 가입 여부를 여기서 알아낼 수 있기 때문이다.
 	@ResponseBody
 	@PostMapping("/member/findPw/reset")
 	public String resetPassword(@RequestParam("userid") String userid, @RequestParam("userEmail") String userEmail,
-			@RequestParam("code") String code, @RequestParam("userpw") String userpw) {
+			@RequestParam("code") String code, @RequestParam("userpw") String userpw, HttpServletRequest request) {
 		if(!SignUpValidator.isValidPassword(userpw)) {
 			return "invalid";
 		}
+		if(!limiter.allowCheck(request.getRemoteAddr())) {
+			return "limit";
+		}
 		MemberVO member=resettableMember(userid, userEmail);
-		if(member==null) {
-			return "expired";
+		if(member==null||emailCodes.check(member.getUserEmail(), EmailCodeService.RESET, code)!=CheckResult.OK) {
+			return "fail";
 		}
-		CheckResult result=emailCodes.check(member.getUserEmail(), EmailCodeService.RESET, code);
-		if(result==CheckResult.OK) {
-			member.setUserpw(passwordEncoder.encode(userpw));
-			memberMapper.modifyPwByUser(member);
-			//메일로 받은 번호를 맞혔으니 이메일도 본인 것으로 확인된 셈이다
-			memberMapper.markEmailVerified(member.getUserid());
-			//비밀번호를 잊었거나 뺏겼을 수 있으므로 "로그인 유지"로 남아 있던 다른 기기의 로그인도 끊는다
-			rememberMeTokens.removeUserTokens(member.getUserid());
-		}
-		return checkResult(result);
+		member.setUserpw(passwordEncoder.encode(userpw));
+		memberMapper.modifyPwByUser(member);
+		//메일로 받은 번호를 맞혔으니 그 이메일도 본인 것으로 확인된 셈이다
+		memberMapper.markEmailVerified(member.getUserid(), member.getUserEmail());
+		//비밀번호를 잊었거나 뺏겼을 수 있으므로 "로그인 유지"로 남아 있던 다른 기기의 로그인도 끊는다
+		rememberMeTokens.removeUserTokens(member.getUserid());
+		return "ok";
 	}
 
 	//비밀번호를 재설정할 수 있는 회원: 아이디와 이메일이 맞고, 비밀번호로 로그인하는 회원(소셜로만 가입한 회원 제외)

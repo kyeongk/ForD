@@ -39,6 +39,7 @@ class SocialAccountServiceTests {
 		vo.setUserid(userid);
 		vo.setUserpw(passwordEncoder.encode(rawPassword));
 		vo.setProvider(signUpProvider);
+		vo.setUserEmail("me@gmail.com");
 		return vo;
 	}
 
@@ -52,6 +53,29 @@ class SocialAccountServiceTests {
 
 		assertEquals(LinkResult.LINKED, service.confirmLink(pending(), "passw0rd!"));
 		verify(memberMapper).linkSocial("drama01", "google", "111");
+	}
+
+	@Test
+	void linkingMarksOnlyTheProvenEmailAsVerified() {
+		when(memberMapper.read("drama01")).thenReturn(member("drama01", "passw0rd!", null));
+
+		service.confirmLink(pending(), "passw0rd!");
+
+		//제공자가 확인해 준 바로 그 이메일에 대해서만 인증 표시를 요청한다
+		verify(memberMapper).markEmailVerified("drama01", "me@gmail.com");
+	}
+
+	@Test
+	void emailChangedWhileWaitingCancelsTheLink() {
+		//연결을 기다리는 사이에 회원의 이메일을 다른 주소로 바꾼 경우:
+		//확인되지 않은 새 주소가 인증된 것처럼 기록되면 안 되므로, 맞는 비밀번호를 넣어도 연결하지 않는다
+		MemberVO changed = member("drama01", "passw0rd!", null);
+		changed.setUserEmail("someone-else@example.com");
+		when(memberMapper.read("drama01")).thenReturn(changed);
+
+		assertEquals(LinkResult.CANNOT_LINK, service.confirmLink(pending(), "passw0rd!"));
+		verify(memberMapper, never()).linkSocial(any(), any(), any());
+		verify(memberMapper, never()).markEmailVerified(any(), any());
 	}
 
 	@Test

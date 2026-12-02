@@ -333,10 +333,48 @@ class SocialSignUpDbTests {
 		emailCodes.send("five-codes@example.com", EmailCodeService.RESET);
 		String wrong = code.getValue().equals("000000") ? "111111" : "000000";
 
-		for (int i = 0; i < EmailCodeService.MAX_FAILURES; i++) {
+		for (int i = 0; i < EmailCodeService.MAX_ATTEMPTS; i++) {
 			assertEquals(CheckResult.WRONG, emailCodes.check("five-codes@example.com", EmailCodeService.RESET, wrong));
 		}
 		assertEquals(CheckResult.EXPIRED, emailCodes.check("five-codes@example.com", EmailCodeService.RESET, code.getValue()));
+	}
+
+	@Test
+	void gettingANewCodeDoesNotResetTheAttempts() {
+		//번호를 다시 받아도 시도 횟수가 이어지고, 다 쓰면 새 번호도 받을 수 없다
+		ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
+		EmailCodeService emailCodes = emailCodesCapturing(code);
+		emailCodes.send("carry@example.com", EmailCodeService.RESET);
+		for (int i = 0; i < 3; i++) {
+			emailCodes.check("carry@example.com", EmailCodeService.RESET, "abc");
+		}
+		assertEquals(3, emailCodeMapper.find("carry@example.com", EmailCodeService.RESET).getFailures());
+
+		//1분이 지난 것처럼 발송 시각만 뒤로 돌린 뒤 다시 받는다
+		emailCodeMapper.save("carry@example.com", EmailCodeService.RESET, "x", new java.util.Date(System.currentTimeMillis() + 600_000),
+				new java.util.Date(System.currentTimeMillis() - 120_000), new java.util.Date(System.currentTimeMillis() - 1_800_000));
+		assertEquals(SendResult.SENT, emailCodes.send("carry@example.com", EmailCodeService.RESET));
+		assertEquals(3, emailCodeMapper.find("carry@example.com", EmailCodeService.RESET).getFailures());
+
+		//남은 두 번을 틀리면 방금 받은 맞는 번호도 통하지 않고, 새 번호도 받을 수 없다
+		emailCodes.check("carry@example.com", EmailCodeService.RESET, "abc");
+		emailCodes.check("carry@example.com", EmailCodeService.RESET, "abc");
+		assertEquals(CheckResult.EXPIRED, emailCodes.check("carry@example.com", EmailCodeService.RESET, code.getValue()));
+		emailCodeMapper.save("carry@example.com", EmailCodeService.RESET, "x", new java.util.Date(System.currentTimeMillis() + 600_000),
+				new java.util.Date(System.currentTimeMillis() - 120_000), new java.util.Date(System.currentTimeMillis() - 1_800_000));
+		assertEquals(SendResult.LOCKED, emailCodes.send("carry@example.com", EmailCodeService.RESET));
+	}
+
+	@Test
+	void verificationIsRecordedOnlyForTheEmailThatWasProven() {
+		localMember("localmember7", "passw0rd!", "current@example.com", false);
+
+		//확인된 주소가 지금 회원의 주소와 다르면 인증 표시를 하지 않는다
+		assertEquals(0, memberMapper.markEmailVerified("localmember7", "proven-but-old@example.com"));
+		assertFalse(memberMapper.read("localmember7").isEmailVerified());
+
+		assertEquals(1, memberMapper.markEmailVerified("localmember7", "current@example.com"));
+		assertTrue(memberMapper.read("localmember7").isEmailVerified());
 	}
 
 	@Test
@@ -358,7 +396,7 @@ class SocialSignUpDbTests {
 		assertEquals("new@example.com", changed.getUserEmail());
 		assertFalse(changed.isEmailVerified());
 
-		memberMapper.markEmailVerified("localmember6");
+		memberMapper.markEmailVerified("localmember6", "new@example.com");
 		assertTrue(memberMapper.read("localmember6").isEmailVerified());
 	}
 

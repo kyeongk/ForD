@@ -90,12 +90,13 @@ $(document).ready(function(){
 			if(result=="ok"){
 				alert("비밀번호가 변경되었습니다. 새 비밀번호로 로그인해주세요.");
 				self.location="/customLogin";
-			}else if(result=="wrong"){
-				$("#findPwResetMsg").html("인증번호가 일치하지 않습니다.");
 			}else if(result=="invalid"){
 				$("#findPwResetMsg").html("새 비밀번호를 형식에 맞게 입력해주세요.");
+			}else if(result=="limit"){
+				$("#findPwResetMsg").html("요청이 너무 많습니다. 잠시 후 다시 시도해주세요.");
 			}else{
-				$("#findPwResetMsg").html("인증번호가 만료되었거나 여러 번 틀렸습니다. 인증번호를 다시 받아주세요.");
+				//틀린 번호, 만료, 시도 횟수 초과를 구분해 알려주지 않는다
+				$("#findPwResetMsg").html("인증번호가 일치하지 않거나 만료되었습니다. 여러 번 틀렸다면 30분 뒤에 다시 받아주세요.");
 			}
 		});
 	});
