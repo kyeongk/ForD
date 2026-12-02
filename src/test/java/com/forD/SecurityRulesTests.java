@@ -67,5 +67,8 @@ class SecurityRulesTests {
 		//"s_" 를 지우면 "../" 가 되는 경로로 원본 삭제 로직을 속이는 시도
 		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
 				.param("fileName", ".s_./.s_./x.txt").param("type", "image")).andExpect(status().isNotFound());
+		//원본 이름이 ".." 이 되는 경우
+		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+				.param("fileName", "s_..").param("type", "image")).andExpect(status().isNotFound());
 	}
 }

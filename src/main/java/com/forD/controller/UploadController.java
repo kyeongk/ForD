@@ -8,6 +8,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -170,6 +171,13 @@ public class UploadController {
 		return new ResponseEntity<Resource>(resource, headers, HttpStatus.OK);
 	}
 
+	//일반 파일만 삭제 (폴더나 링크는 건드리지 않음)
+	private void deleteRegularFile(Path path) throws IOException {
+		if(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+			Files.delete(path);
+		}
+	}
+
 	//서버에서 첨부파일 삭제
 	@PreAuthorize("isAuthenticated()")
 	@PostMapping("/deleteFile")
@@ -183,14 +191,18 @@ public class UploadController {
 				if(name.startsWith("s_")==false) {
 					return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 				}
-				Path original=target.resolveSibling(name.substring(2));
+				String originalName=name.substring(2);
+				if(originalName.isEmpty()||originalName.equals(".")||originalName.equals("..")) {
+					return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+				}
+				Path original=target.resolveSibling(originalName).normalize();
 				if(original.startsWith(storage.getRoot())==false) {
 					return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 				}
-				Files.deleteIfExists(target);
-				Files.deleteIfExists(original);
+				deleteRegularFile(target);
+				deleteRegularFile(original);
 			}else {
-				Files.deleteIfExists(target);
+				deleteRegularFile(target);
 			}
 		}catch(IOException|RuntimeException e) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
