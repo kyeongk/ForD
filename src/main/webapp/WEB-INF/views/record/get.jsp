@@ -161,10 +161,10 @@
 							<td class='scoreTd totalScordTd'>
 								<select class="totalScore" >
 								  <option value></option>
-								  <option value="1">1</option>
-								  <option value="2">2</option>
-								  <option value="3">3</option>
-								  <option value="4">4</option>
+								  <option value="0.5">0.5</option><option value="1">1</option><option value="1.5">1.5</option>
+								  <option value="2">2</option><option value="2.5">2.5</option>
+								  <option value="3">3</option><option value="3.5">3.5</option>
+								  <option value="4">4</option><option value="4.5">4.5</option>
 								  <option value="5">5</option>
 								</select>
 								<input type='hidden' name='id' value='${watchedBoard.id }'>
@@ -299,10 +299,10 @@
 			            		<label>평점</label>
 			            		<select class="totalScoreModal" >
 								  <option value></option>
-								  <option value="1">1</option>
-								  <option value="2">2</option>
-								  <option value="3">3</option>
-								  <option value="4">4</option>
+								  <option value="0.5">0.5</option><option value="1">1</option><option value="1.5">1.5</option>
+								  <option value="2">2</option><option value="2.5">2.5</option>
+								  <option value="3">3</option><option value="3.5">3.5</option>
+								  <option value="4">4</option><option value="4.5">4.5</option>
 								  <option value="5">5</option>
 								</select>
 								<input type='hidden' name='id' value='${watchedBoard.id }'>
@@ -359,10 +359,10 @@
 			            		<label>평점</label>
 			            		<select  id="epiReviewModalSelect">
 								  <option value></option>
-								  <option value="1">1</option>
-								  <option value="2">2</option>
-								  <option value="3">3</option>
-								  <option value="4">4</option>
+								  <option value="0.5">0.5</option><option value="1">1</option><option value="1.5">1.5</option>
+								  <option value="2">2</option><option value="2.5">2.5</option>
+								  <option value="3">3</option><option value="3.5">3.5</option>
+								  <option value="4">4</option><option value="4.5">4.5</option>
 								  <option value="5">5</option>
 								</select>
 								<input type='hidden' name='id' id='epiId'>
@@ -739,7 +739,8 @@ $(document).ready(function(){
 						str+="<div class='replayCheck'><input type='checkbox' class='viewStateCheckBox' name='viewState' value='"+viewStateVal+"' data-id='"+list[i].id+"' ";
 						str+=viewStateChk+disabled+"><span class='replayCheckText'>정주행 체크</span></div><li data-id='"+list[i].id+"'><table class='episodeTbl'><tr><td class='episodeNumTd'>";
 						str+=list[i].epiNumber+"화</td><td class='scoreTd'><select id='recordRating"+i+"'><option value>";
-						str+="</option><option value='1'>1</option><option value='2'>2</option><option value='3'>3</option><option value='4'>4</option><option value='5'>5</option>";
+						str+="</option><option value='0.5'>0.5</option><option value='1'>1</option><option value='1.5'>1.5</option><option value='2'>2</option><option value='2.5'>2.5</option>";
+						str+="<option value='3'>3</option><option value='3.5'>3.5</option><option value='4'>4</option><option value='4.5'>4.5</option><option value='5'>5</option>";
 						str+="</select><script type='text/javascript'>$(function(){$('#recordRating"+i+"').barrating";
 						str+="('show',{theme: 'fontawesome-stars-o',showSelectedRating: false,initialRating :"+list[i].score+",onSelect:";
 						str+="function(value,text){if(value==''){var id="+list[i].id+";var userid="+list[i].userid+";var chk=confirm('리뷰를 삭제하시겠습니까?');if(chk==true)";

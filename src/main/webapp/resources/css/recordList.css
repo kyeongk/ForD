@@ -933,6 +933,29 @@ span.tooltiptext.wishesText, span.tooltiptext.watchingText, span.tooltiptext.wat
 .recordRatingDiv .br-theme-fontawesome-stars-o .br-widget a:after{
 	font-size: 45px;
 }
+/* 별 반 개 단위 평점
+   select 의 option 이 0.5~5 로 10개라서 칸(a)도 10개가 생긴다.
+   칸 하나를 별 너비의 절반만 보이게 잘라, 홀수 칸은 별의 왼쪽 절반, 짝수 칸은 오른쪽 절반을 그린다.
+   (.4643em = FontAwesome 별 글리프 너비 .9286em 의 절반) */
+.br-theme-fontawesome-stars-o .br-widget a{
+	display: inline-block;
+	margin-right: 0;
+	vertical-align: top;
+}
+.br-theme-fontawesome-stars-o .br-widget a:nth-of-type(even){
+	margin-right: 2px;
+}
+.br-theme-fontawesome-stars-o .br-widget a:after{
+	display: inline-block;
+	width: .4643em;
+	overflow: hidden;
+	white-space: nowrap;
+	text-align: left;
+	vertical-align: top;
+}
+.br-theme-fontawesome-stars-o .br-widget a:nth-of-type(even):after{
+	text-indent: -.4643em;
+}
 .icons{
 	z-index: 1;
 }
