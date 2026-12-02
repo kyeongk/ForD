@@ -11,6 +11,7 @@ import com.forD.security.domain.CustomUser;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.RememberMeAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -112,11 +113,13 @@ public class SocialUserService implements OAuth2UserService<OAuth2UserRequest, O
 		return new CustomUser(signUp(profile), oauth2User.getAttributes());
 	}
 
-	//마이페이지에서 연결을 시작했고, 지금도 그 회원으로 로그인되어 있을 때만 그 회원 아이디를 돌려준다
+	//마이페이지에서 연결을 시작했고, 지금도 그 회원으로 직접 로그인되어 있을 때만 그 회원 아이디를 돌려준다.
+	//"로그인 유지"(remember-me)로만 들어와 있는 상태는 인정하지 않는다(SocialLinkController 의 설명 참고)
 	private String linkingMember() {
 		String intent=linkSession.takeLinkIntent();
 		Authentication current=SecurityContextHolder.getContext().getAuthentication();
-		boolean loggedIn=current!=null&&current.isAuthenticated()&&!(current instanceof AnonymousAuthenticationToken);
+		boolean loggedIn=current!=null&&current.isAuthenticated()
+				&&!(current instanceof AnonymousAuthenticationToken)&&!(current instanceof RememberMeAuthenticationToken);
 		return intent!=null&&loggedIn&&intent.equals(current.getName())?intent:null;
 	}
 

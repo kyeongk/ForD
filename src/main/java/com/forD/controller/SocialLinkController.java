@@ -102,9 +102,12 @@ public class SocialLinkController {
 
 	//-------- (2) 마이페이지에서 연결/해제 --------
 
+	//로그인 수단을 늘리거나 줄이는 일이라 "로그인 유지"(remember-me)로 들어온 상태에서는 허용하지 않는다.
+	//쿠키만 훔친 사람이 자기 소셜 계정을 붙여 계속 드나드는 것을 막기 위해서이고, 이 경우 다시 로그인하라는 화면으로 간다.
+
 	//연결 시작: 누가 연결하려는지 세션에 적어 두고 제공자 화면으로 보낸다
 	@PostMapping("/member/social/link/{provider}")
-	@PreAuthorize("isAuthenticated()")
+	@PreAuthorize("isFullyAuthenticated()")
 	public String startLink(@PathVariable("provider") String provider, Principal principal) {
 		if(!providers.isEnabled(provider)) {
 			return "redirect:/member/myInfo?social=fail";
@@ -114,7 +117,7 @@ public class SocialLinkController {
 	}
 
 	@PostMapping("/member/social/unlink/{provider}")
-	@PreAuthorize("isAuthenticated()")
+	@PreAuthorize("isFullyAuthenticated()")
 	public String unlink(@PathVariable("provider") String provider, Principal principal) {
 		UnlinkResult result=socialAccounts.unlink(principal.getName(), provider);
 		return "redirect:/member/myInfo?social="+switch(result) {

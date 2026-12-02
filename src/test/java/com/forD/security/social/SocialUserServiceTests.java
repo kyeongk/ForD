@@ -307,6 +307,21 @@ class SocialUserServiceTests {
 	}
 
 	@Test
+	void rememberMeSessionCannotLinkAnAccount() {
+		//"로그인 유지" 쿠키만으로 들어온 상태에서는 로그인 수단을 추가하지 않는다
+		CustomUser remembered = new CustomUser(member("drama01", null));
+		SecurityContextHolder.getContext().setAuthentication(
+				new org.springframework.security.authentication.RememberMeAuthenticationToken("key", remembered, remembered.getAuthorities()));
+		linkSession.startLink("drama01");
+		when(memberMapper.read("google_111")).thenReturn(member("google_111", "google"));
+
+		serviceReturning(google("111", null, false), "sub").loadUser(request("google"));
+
+		verify(memberMapper, never()).linkSocial("drama01", "google", "111");
+		assertNull(linkSession.linked);
+	}
+
+	@Test
 	void linkIntentWithoutLoginIsIgnored() {
 		linkSession.startLink("drama01");
 		when(memberMapper.read("google_111")).thenReturn(member("google_111", "google"));

@@ -80,6 +80,30 @@ class SocialLoginEnabledTests {
 	}
 
 	@Test
+	void linkingAndUnlinkingNeedAFreshLoginNotRememberMe() throws Exception {
+		var authorities = java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"));
+		var remembered = new org.springframework.security.authentication.RememberMeAuthenticationToken("key",
+				new org.springframework.security.core.userdetails.User("drama01", "x", authorities), authorities);
+		var session = new org.springframework.mock.web.MockHttpSession();
+
+		//"로그인 유지"로 들어온 상태: 연결/해제 대신 다시 로그인하라는 화면으로 간다
+		for (String path : new String[] { "/member/social/link/google", "/member/social/unlink/google" }) {
+			mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path).session(session)
+					.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication(remembered))
+					.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+					.andExpect(redirectedUrl("/customLogin"));
+		}
+		org.junit.jupiter.api.Assertions.assertNull(session.getAttribute("ford.social.linkIntent"));
+
+		//직접 로그인한 상태: 연결을 시작한다
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/member/social/link/google").session(session)
+				.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("drama01").roles("USER"))
+				.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+				.andExpect(redirectedUrl("/oauth2/authorization/google"));
+		org.junit.jupiter.api.Assertions.assertEquals("drama01", session.getAttribute("ford.social.linkIntent"));
+	}
+
+	@Test
 	void failedSocialLoginExplainsWhyOnTheLoginPage() throws Exception {
 		mvc.perform(get("/customLogin").param("socialError", "email"))
 				.andExpect(model().attribute("error", containsString("마이페이지에서 소셜 계정을 연결")));
