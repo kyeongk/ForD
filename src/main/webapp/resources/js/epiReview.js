@@ -31,7 +31,7 @@ var epiReviewService=(function(){ //함수들이 epiReviewService에 저장됨
 		var page=param.page||1;
 		var userid=param.userid;
 		
-		$.getJSON("/epireview/pages/"+all_drama_id+"/"+page+"/"+userid+".JSON",
+		$.getJSON("/epireview/pages/"+all_drama_id+"/"+page+"/"+userid,
 			function(data){
 				if(callback){
 					callback(data.epiReviewCnt, data.list); //회차별 리뷰 숫자와 목록을 가져오는 경우
@@ -140,7 +140,7 @@ var epiReviewService=(function(){ //함수들이 epiReviewService에 저장됨
 	}
 	
 	function detail(id, userid,callback, error){
-		$.get("/epireview/"+id+"/"+userid+".json",function(result){
+		$.getJSON("/epireview/"+id+"/"+userid,function(result){
 			if(callback){
 				callback(result);
 			}

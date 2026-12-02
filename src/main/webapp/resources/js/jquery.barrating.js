@@ -46,11 +46,19 @@
 
             // find option by value
             var findOption = function(value) {
-                if ($.isNumeric(value)) {
-                    value = Math.floor(value);
+                var $opt = $('option[value="' + value  + '"]', self.$elem);
+
+                //반 개 단위 평점: 4.5 처럼 소수 값의 option 이 있으면 그대로 쓰고("5.0" 은 "5" 로),
+                //없을 때만 원래 동작대로 내림한다
+                if (!$opt.length && $.isNumeric(value)) {
+                    $opt = $('option[value="' + parseFloat(value)  + '"]', self.$elem);
+
+                    if (!$opt.length) {
+                        $opt = $('option[value="' + Math.floor(value)  + '"]', self.$elem);
+                    }
                 }
 
-                return $('option[value="' + value  + '"]', self.$elem);
+                return $opt;
             };
 
             // get initial option

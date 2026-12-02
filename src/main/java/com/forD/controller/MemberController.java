@@ -2,7 +2,8 @@ package com.forD.controller;
 
 import java.security.Principal;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.forD.domain.AuthVO;
 import com.forD.domain.Criteria;
@@ -11,7 +12,6 @@ import com.forD.domain.PageDTO;
 import com.forD.service.MemberService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -111,9 +111,10 @@ public class MemberController {
 	//사용자의 회원탈퇴
 	@PostMapping("/removeByUser")
 	@PreAuthorize("principal.username==#member.userid")
-	public String removeByUser(MemberVO member,RedirectAttributes rttr) {
+	public String removeByUser(MemberVO member,RedirectAttributes rttr,HttpServletRequest request) throws ServletException {
 		if(service.removeByUser(member)) {
-			SecurityContextHolder.clearContext();
+			//세션, remember-me 토큰까지 정리하며 로그아웃
+			request.logout();
 		}
 		return "redirect:/";
 	}

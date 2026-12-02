@@ -1,0 +1,31 @@
+# 접속 정보는 환경변수로 넣는다. (비밀번호를 이 파일에 직접 적지 말 것)
+#   FORD_DB_URL, FORD_DB_USERNAME, FORD_DB_PASSWORD, FORD_UPLOAD_DIR
+spring:
+  datasource:
+    url: ${FORD_DB_URL:jdbc:mysql://localhost:3306/ford?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${FORD_DB_USERNAME:root}
+    password: ${FORD_DB_PASSWORD:}
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 40MB
+  jackson:
+    # Jackson 3 로 바뀌면서 달라진 기본값을 이전(Jackson 2)과 같게 유지
+    use-jackson2-defaults: true
+    datatype:
+      datetime:
+        # 날짜를 예전처럼 숫자(타임스탬프)로 내려준다. 화면 JS가 이 형식을 전제로 계산함
+        write-dates-as-timestamps: true
+
+ford:
+  # 포스터/첨부파일 저장 폴더
+  upload-dir: ${FORD_UPLOAD_DIR:C:/YKProject/forD/upload}
+
+logging:
+  level:
+    # 실행되는 SQL을 보려면 debug 로 변경
+    com.forD.mapper: info
