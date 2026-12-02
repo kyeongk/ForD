@@ -9,9 +9,13 @@ import org.apache.ibatis.annotations.Param;
 public interface MemberMapper {
 	public MemberVO read(String userid);
 	public void signUp(MemberVO member);
-	//소셜 로그인 회원
+	//소셜 로그인
 	public MemberVO findBySocial(@Param("provider") String provider, @Param("providerId") String providerId);
+	public List<MemberVO> findByEmail(String userEmail);
 	public void signUpSocial(MemberVO member);
+	public void linkSocial(@Param("userid") String userid, @Param("provider") String provider, @Param("providerId") String providerId);
+	public int unlinkSocial(@Param("userid") String userid, @Param("provider") String provider);
+	public List<String> findSocialProviders(String userid);
 	public List<MemberVO> getMemberList(Criteria cri);
 	public int getTotalMember(Criteria cri);
 	public int remove(String userid);

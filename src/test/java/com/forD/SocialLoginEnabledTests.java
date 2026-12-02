@@ -64,9 +64,25 @@ class SocialLoginEnabledTests {
 	}
 
 	@Test
+	void linkConfirmationPageNeedsAWaitingLink() throws Exception {
+		//기다리는 연결이 없는데 주소로 직접 들어오면 로그인 화면으로 보낸다
+		mvc.perform(get("/social/link")).andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/social/link")
+				.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+				.param("password", "passw0rd!")).andExpect(redirectedUrl("/customLogin"));
+	}
+
+	@Test
+	void linkingFromMyPageNeedsLogin() throws Exception {
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/member/social/link/google")
+				.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+				.andExpect(redirectedUrl("/customLogin"));
+	}
+
+	@Test
 	void failedSocialLoginExplainsWhyOnTheLoginPage() throws Exception {
 		mvc.perform(get("/customLogin").param("socialError", "email"))
-				.andExpect(model().attribute("error", containsString("이미 같은 이메일")));
+				.andExpect(model().attribute("error", containsString("마이페이지에서 소셜 계정을 연결")));
 		mvc.perform(get("/customLogin").param("socialError", "fail"))
 				.andExpect(model().attribute("error", containsString("소셜 로그인에 실패")));
 	}

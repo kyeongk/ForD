@@ -77,7 +77,39 @@
                    		</table>
                    	</div>
 	            </form>
-            
+
+	            <%-- 소셜 계정 연결: 본인 화면이고, 켜져 있는 제공자가 있을 때만 보인다 --%>
+	            <c:if test="${ownInfo and not empty socialProviders }">
+	            <div class='socialAccountDiv'>
+	            	<h4 class='socialAccountTitle'>소셜 계정 연결</h4>
+	            	<c:forEach items="${socialProviders }" var="provider">
+	            	<c:set var="providerLabel" value="${provider eq 'kakao' ? '카카오' : 'Google' }"/>
+	            	<div class='socialAccountRow'>
+	            		<span class='socialAccountName'>
+	            			<i class="${provider eq 'kakao' ? 'fas fa-comment' : 'fab fa-google' }"></i> ${providerLabel }
+	            		</span>
+	            		<c:choose>
+	            			<c:when test="${socialLinks.contains(provider) }">
+	            				<span class='socialAccountState linked'>연결됨</span>
+	            				<form action="/member/social/unlink/${provider }" method="post" class='socialAccountForm'>
+	            					<input type="hidden" name="${_csrf.parameterName }" value="${_csrf.token }">
+	            					<button type="submit" class="btn myInfoBtn socialUnlinkBtn" data-label="${providerLabel }">연결 해제</button>
+	            				</form>
+	            			</c:when>
+	            			<c:otherwise>
+	            				<span class='socialAccountState'>연결 안 됨</span>
+	            				<form action="/member/social/link/${provider }" method="post" class='socialAccountForm'>
+	            					<input type="hidden" name="${_csrf.parameterName }" value="${_csrf.token }">
+	            					<button type="submit" class="btn myInfoBtn">연결하기</button>
+	            				</form>
+	            			</c:otherwise>
+	            		</c:choose>
+	            	</div>
+	            	</c:forEach>
+	            	<p class='socialAccountHelp'>연결해 두면 해당 서비스 버튼만으로 이 계정에 로그인할 수 있습니다.</p>
+	            </div>
+	            </c:if>
+
         </div>
     </div>
 </div>
@@ -94,6 +126,16 @@ $(document).ready(function(e){
 	var formObj=$(".myInfoForm");
 	var originalUserEmail='<c:out value="${member.userEmail }"/>';
 	var modifyResult='<c:out value="${modifyResult }"/>';
+	//소셜 계정 연결/해제 결과 안내
+	var socialMessage='<c:out value="${socialMessage }"/>';
+	if(socialMessage.length>0){
+		alert(socialMessage);
+	}
+	$(".socialUnlinkBtn").on("click",function(e){
+		if(!confirm($(this).data("label")+" 계정 연결을 해제하시겠습니까?")){
+			e.preventDefault();
+		}
+	});
 	//소셜 로그인 회원은 비밀번호가 없어서 비밀번호 확인 없이 닉네임만 수정한다
 	var isSocial=${member.social ? 'true' : 'false'};
 	$("#memberModifyBtn").on("click",function(e){

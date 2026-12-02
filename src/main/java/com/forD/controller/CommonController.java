@@ -20,7 +20,7 @@ public class CommonController {
 		}
 		//소셜 로그인 실패 (SecurityConfig 의 실패 핸들러가 붙여 보낸다)
 		if("email".equals(socialError)) {
-			model.addAttribute("error", "이미 같은 이메일로 가입된 계정이 있습니다. 아이디와 비밀번호로 로그인해주세요.");
+			model.addAttribute("error", "같은 이메일로 가입된 계정이 있습니다. 기존 방식으로 로그인한 뒤 마이페이지에서 소셜 계정을 연결해주세요.");
 		}else if(socialError != null) {
 			model.addAttribute("error", "소셜 로그인에 실패했습니다. 다시 시도해주세요.");
 		}

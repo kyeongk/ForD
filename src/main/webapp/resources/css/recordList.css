@@ -1458,6 +1458,59 @@ div#page-wrapper{
 	background-color: #f5dc00;
 }
 
+/* 계정 연결(비밀번호 확인) 화면 */
+.socialLinkGuide{
+	margin-bottom: 18px;
+	line-height: 1.7;
+	font-family: 'Noto Sans KR', sans-serif;
+	color: #555;
+}
+.socialLinkSub{
+	margin: 18px 0 0;
+	font-size: 12px;
+	color: #999;
+}
+.socialLinkError{
+	color: #d9534f;
+}
+/* 마이페이지: 소셜 계정 연결 */
+.socialAccountDiv{
+	padding: 15px 20px 10px;
+	border-top: 1px solid #eee;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.socialAccountTitle{
+	margin: 0 0 12px;
+	font-size: 15px;
+	font-weight: 700;
+}
+.socialAccountRow{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.socialAccountName{
+	width: 90px;
+	font-weight: 700;
+}
+.socialAccountState{
+	flex: 1;
+	font-size: 13px;
+	color: #999;
+}
+.socialAccountState.linked{
+	color: #c184ff;
+}
+.socialAccountForm{
+	margin: 0;
+}
+.socialAccountHelp{
+	margin: 10px 0 0;
+	font-size: 12px;
+	color: #999;
+}
+
 /* 나의 편성표 */
 .scheduleWeek{
 	display: flex;

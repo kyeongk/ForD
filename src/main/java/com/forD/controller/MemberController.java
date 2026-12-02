@@ -9,6 +9,7 @@ import com.forD.domain.AuthVO;
 import com.forD.domain.Criteria;
 import com.forD.domain.MemberVO;
 import com.forD.domain.PageDTO;
+import com.forD.security.social.SocialAccountService;
 import com.forD.service.MemberService;
 import com.forD.service.SignUpValidator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,7 @@ public class MemberController {
 	private MemberService service;
 	@Autowired
 	private PasswordEncoder pwdEncoder;
+	private SocialAccountService socialAccounts;
 	//회원가입창으로 이동
 	@GetMapping("/signUp")
 	public void signUp() {
@@ -72,8 +74,35 @@ public class MemberController {
 	//회원정보보기(관리자와 로그인한 본인만 가능)
 	@PostMapping("/myInfo")
 	@PreAuthorize("principal.username==#userid || hasRole('ROLE_ADMIN')")
-	public void detail(@RequestParam("userid") String userid, Model model) {
+	public void detail(@RequestParam("userid") String userid, Model model, Principal principal) {
+		showMyInfo(userid, null, model, principal);
+	}
+
+	//내 회원정보(주소로 바로 들어오는 경우). 소셜 계정을 연결/해제한 뒤 결과와 함께 돌아올 때 쓴다
+	@GetMapping("/myInfo")
+	@PreAuthorize("isAuthenticated()")
+	public void myInfo(@RequestParam(value="social", required=false) String social, Model model, Principal principal) {
+		showMyInfo(principal.getName(), social, model, principal);
+	}
+
+	private void showMyInfo(String userid, String social, Model model, Principal principal) {
 		model.addAttribute("member", service.read(userid));
+		//소셜 계정 연결은 본인 화면에서만 보여준다(관리자가 다른 회원을 볼 때는 숨김)
+		boolean own=userid.equals(principal.getName());
+		model.addAttribute("ownInfo", own);
+		if(own) {
+			model.addAttribute("socialLinks", socialAccounts.linkedProviders(userid));
+		}
+		if(social!=null) {
+			model.addAttribute("socialMessage", switch(social) {
+				case "linked" -> "소셜 계정이 연결되었습니다.";
+				case "unlinked" -> "연결을 해제했습니다.";
+				case "last" -> "소셜 로그인으로 가입한 계정은 마지막 연결을 해제할 수 없습니다.";
+				case "taken" -> "이미 다른 회원에 연결된 소셜 계정입니다.";
+				case "inuse" -> "이미 같은 서비스의 다른 계정이 연결되어 있습니다. 먼저 연결을 해제해주세요.";
+				default -> "요청을 처리하지 못했습니다. 다시 시도해주세요.";
+			});
+		}
 	}
 	//아이디, 이메일 중복체크
 	@ResponseBody

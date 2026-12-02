@@ -13,7 +13,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<result property="regDate" column="regDate"/>
 	<result property="updateDate" column="updateDate"/>
 	<result property="provider" column="provider"/>
-	<result property="providerId" column="providerId"/>
 	<collection property="authList" resultMap="authMap"></collection>
 	<collection property="authvo" javaType="com.forD.domain.AuthVO">
 		<id property="userid" column="userid"/>
@@ -49,16 +48,36 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	insert into member_tbl (userid,userpw,uname,userEmail) values(#{userid},#{userpw},#{uname},#{userEmail})
 </insert>
 
-<!-- 소셜 로그인 회원: 제공자(google/kakao)와 그 서비스의 사용자 고유번호로 찾는다 -->
+<!-- 소셜 로그인: 연결된 소셜 계정(제공자 + 그 서비스의 사용자 고유번호)으로 회원을 찾는다 -->
 <select id="findBySocial" resultMap="memberMap">
-	select mem.*, auth from member_tbl mem left outer join member_auth_tbl auth on mem.userid=auth.userid
-	where mem.provider=#{provider} and mem.providerId=#{providerId}
+	select mem.*, auth from member_social_tbl social
+	join member_tbl mem on mem.userid=social.userid
+	left outer join member_auth_tbl auth on mem.userid=auth.userid
+	where social.provider=#{provider} and social.providerId=#{providerId}
 </select>
 
+<!-- 같은 이메일을 쓰는 회원들 (이메일은 중복 가입을 막지 않으므로 여러 명일 수 있다) -->
+<select id="findByEmail" resultMap="memberMap">
+	select mem.*, auth from member_tbl mem left outer join member_auth_tbl auth on mem.userid=auth.userid
+	where mem.userEmail=#{userEmail}
+</select>
+
+<!-- 소셜 로그인으로 가입: provider 에 가입 경로를 남긴다 -->
 <insert id="signUpSocial">
-	insert into member_tbl (userid,userpw,uname,userEmail,provider,providerId)
-	values(#{userid},#{userpw},#{uname},#{userEmail},#{provider},#{providerId})
+	insert into member_tbl (userid,userpw,uname,userEmail,provider)
+	values(#{userid},#{userpw},#{uname},#{userEmail},#{provider})
 </insert>
+
+<!-- 회원에 소셜 계정 연결 / 해제 / 조회 -->
+<insert id="linkSocial">
+	insert into member_social_tbl (provider, providerId, userid) values(#{provider},#{providerId},#{userid})
+</insert>
+<delete id="unlinkSocial">
+	delete from member_social_tbl where userid=#{userid} and provider=#{provider}
+</delete>
+<select id="findSocialProviders" resultType="String">
+	select provider from member_social_tbl where userid=#{userid} order by regDate, provider
+</select>
 
 <!-- 중복확인 -->
 <select id="idDupliChk" resultType="int">
