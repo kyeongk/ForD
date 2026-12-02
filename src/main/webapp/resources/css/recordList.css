@@ -956,6 +956,12 @@ span.tooltiptext.wishesText, span.tooltiptext.watchingText, span.tooltiptext.wat
 .br-theme-fontawesome-stars-o .br-widget a:nth-of-type(even):after{
 	text-indent: -.4643em;
 }
+/* 채워진 별 색: 라이브러리 기본(민트) 대신 사이트 보라색 */
+.br-theme-fontawesome-stars-o .br-widget a.br-active:after,
+.br-theme-fontawesome-stars-o .br-widget a.br-selected:after,
+.br-theme-fontawesome-stars-o .br-widget a.br-fractional:after{
+	color: #c184ff;
+}
 .icons{
 	z-index: 1;
 }
