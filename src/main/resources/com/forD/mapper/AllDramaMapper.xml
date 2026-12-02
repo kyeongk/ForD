@@ -78,10 +78,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 </sql> -->
 <!-- 페이징있는 목록리스트(비로그인 사용자) -->
 <select id="getList" resultType="com.forD.domain.AllDramaVO">
-	select * from(select @rownum:=@rownum+1 as rn, all_drama_tbl.* from 
-	(select @rownum:=0) as tmp, all_drama_tbl where <include refid="titleSearch"></include> id>0 order by 
-	 <include refid="arrange"></include>) 
-	 <![CDATA[ boardList where rn>(#{pageNum}-1)*#{amount} and rn<=#{pageNum}*#{amount}]]>
+	select * from all_drama_tbl where <include refid="titleSearch"></include> id>0 order by
+	 <include refid="arrange"></include>
+	 limit #{skipCount}, #{amount}
 </select>
 
 <!-- 전체 드라마 개수 가져오기 -->
@@ -93,11 +92,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <!-- 회원전용 -->
 <!-- 페이징있는 목록리스트(watched_drama_tbl에 있는 드라마 제외) -->
 <select id="getListByUserid" resultType="com.forD.domain.AllDramaVO">
-	select * from(select @rownum:=@rownum+1 as rn, all_drama_tbl.* from 
-	(select @rownum:=0) as tmp, all_drama_tbl where id>0 
-	<include refid="memberRecordList"></include> 
-	 order by <include refid="arrangeMember"></include>) 
-	 <![CDATA[boardList where rn>(#{cri.pageNum}-1)*#{cri.amount} and rn<=#{cri.pageNum}*#{cri.amount}]]>
+	select * from all_drama_tbl where id>0
+	<include refid="memberRecordList"></include>
+	 order by <include refid="arrangeMember"></include>
+	 limit #{cri.skipCount}, #{cri.amount}
 </select>
 
 <!-- 전체 드라마 개수 가져오기 -->
@@ -109,11 +107,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 <!-- 검색결과리스트 가져오기 -->
 <select id="getSearchList" resultType="com.forD.domain.AllDramaVO">
-	<![CDATA[select * from(select @rownum:=@rownum+1 as rn, all_drama_tbl.* from 
-	(select @rownum:=0) as tmp, all_drama_tbl where 
-	(title like CONCAT ('%',#{keyword},'%')) and id>0 order by ]]> 
-	<include refid="arrange"></include>) 
-	<![CDATA[boardList where rn>(#{pageNum}-1)*#{amount} and rn<=#{pageNum}*#{amount}]]>
+	select * from all_drama_tbl where
+	(title like CONCAT ('%',#{keyword},'%')) and id>0 order by
+	<include refid="arrange"></include>
+	limit #{skipCount}, #{amount}
 </select>
 
 
@@ -123,12 +120,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	values(#{title}, #{broadcastingName}, #{startDate}, #{endDate}, #{state}, #{totalEpisode},#{posterUrl},#{dayOfWeek})
 </insert>
 
-<insert id='insertSelectKey'>
-	<selectKey keyProperty="id" order="BEFORE" resultType="long">
-		select max(id)+1 from all_drama_tbl
-	</selectKey>
-	insert into all_drama_tbl(id,title,broadcastingName,startDate,endDate,state,totalEpisode,posterUrl,dayOfWeek) 
-	values(#{id}, #{title}, #{broadcastingName}, #{startDate}, #{endDate}, #{state}, #{totalEpisode},#{posterUrl},#{dayOfWeek})
+<!-- id 는 auto_increment 로 생성하고, 생성된 값을 allDrama.id 에 돌려받는다 -->
+<insert id='insertSelectKey' useGeneratedKeys="true" keyProperty="id">
+	insert into all_drama_tbl(title,broadcastingName,startDate,endDate,state,totalEpisode,posterUrl,dayOfWeek)
+	values(#{title}, #{broadcastingName}, #{startDate}, #{endDate}, #{state}, #{totalEpisode},#{posterUrl},#{dayOfWeek})
 </insert>
 
 <select id='detail' resultType="com.forD.domain.AllDramaVO">

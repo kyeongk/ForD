@@ -45,6 +45,22 @@
         <p class='qnaText'>목록에 없는 문의사항이나 건의사항이 있으신가요?  <a class='qnaLink' href="https://forms.gle/U4MrREY3K38Lb2Uu6" target="_blank">문의/건의하기</a></p>
     </div>
 </div>
+<%-- 한 페이지를 넘을 때만 페이지 번호를 보여준다 --%>
+<c:if test="${pageMaker.endPage > 1 }">
+<div class='b-pagination center-block'>
+	<ul class="pagination">
+		<c:if test="${pageMaker.prev }">
+			<li class="paginate_button previous"><a href="/FAQ?pageNum=${pageMaker.startPage-1 }&amount=${pageMaker.cri.amount }">Previous</a></li>
+		</c:if>
+		<c:forEach var="num" begin="${pageMaker.startPage }" end="${pageMaker.endPage }">
+			<li class='paginate_button ${pageMaker.cri.pageNum==num ? "active" : "" }'><a href="/FAQ?pageNum=${num }&amount=${pageMaker.cri.amount }">${num}</a></li>
+		</c:forEach>
+		<c:if test="${pageMaker.next }">
+			<li class="paginate_button next"><a href="/FAQ?pageNum=${pageMaker.endPage+1 }&amount=${pageMaker.cri.amount }">Next</a></li>
+		</c:if>
+	</ul>
+</div>
+</c:if>
 <form class='modifyForm' action='/adminBoardModify' method="get">
 <input type="hidden" name="${_csrf.parameterName }" value="${_csrf.token }">
 <input type='hidden' name='id' id='allid'>

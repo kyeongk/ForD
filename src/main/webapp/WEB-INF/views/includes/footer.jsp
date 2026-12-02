@@ -36,8 +36,6 @@
     <!-- Bootstrap Core JavaScript -->
     <script src="/resources/vendor/bootstrap/js/bootstrap.min.js"></script>
 
-    <script type="text/javascript" src="/resources/js/jquery.barrating.js"></script>
-    <script type="text/javascript" src="/resources/js/jquery-ui.js"></script>
 
     <!-- Custom Theme JavaScript -->
     <script src="/resources/dist/js/sb-admin-2.js"></script>

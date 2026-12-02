@@ -67,15 +67,19 @@ public class EpiReviewServiceImpl implements EpiReviewService{
 	}
 	
 	@Override
-	public EpiReviewVO detail(Long id) {
-		return mapper.detail(id);
+	public EpiReviewVO detail(Long id, String userid) {
+		return mapper.detail(id, userid);
 	}
 	
 	@Transactional
 	@Override
-	public int remove(Long id) {
-		EpiReviewVO vo=mapper.detail(id);
-		int removeResult=mapper.remove(id);
+	public int remove(Long id, String userid) {
+		EpiReviewVO vo=mapper.detail(id, userid);
+		//없는 리뷰이거나 본인 리뷰가 아니면 아무것도 하지 않는다
+		if(vo==null) {
+			return 0;
+		}
+		int removeResult=mapper.remove(id, userid);
 		watchingDramaMapper.modifyWatchedEpiNumber(vo.getAll_drama_id(), vo.getUserid());
 		watchingDramaMapper.modifyWatchedEpiNumberByViewState(vo.getAll_drama_id(), vo.getUserid());
 		return removeResult;

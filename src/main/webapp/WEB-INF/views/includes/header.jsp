@@ -42,7 +42,6 @@
     <script src="https://kit.fontawesome.com/48245254b4.js" crossorigin="anonymous"></script>
     
 	
-	<link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/font-awesome/latest/css/font-awesome.min.css">
     <link rel="stylesheet" href="/resources/css/fontawesome-stars.css">
 	<link rel="stylesheet" href="/resources/css/fontawesome-stars-o.css">
 	
@@ -74,6 +73,7 @@
 						<li><a href="/watched/list">시청완료</a></li>
 						<li><a href="/watching/list">시청중</a></li>
 						<li><a href="/wishes/list">시청예정</a></li>
+						<li><a href="/mySchedule">편성표</a></li>
 					</ul>
 				</div>
 				</sec:authorize>
@@ -116,7 +116,6 @@
 
         <div id="page-wrapper" class='content'>
         
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
         <script type="text/javascript" src="/resources/js/jquery.barrating.js"></script>
         <script type="text/javascript" src="/resources/js/jquery-ui.js"></script>
         <script type="text/javascript" src="/resources/js/slick.js"></script>

@@ -12,8 +12,8 @@ public interface EpiReviewService {
 	public int insert(EpiReviewVO epiReview);
 	public int modifyScore(EpiReviewVO epiReview);
 	public int modify(EpiReviewVO epiReview);
-	public EpiReviewVO detail(Long id);
-	public int remove(Long id);
+	public EpiReviewVO detail(Long id, String userid);
+	public int remove(Long id, String userid);
 	public int removeAll(Long all_drama_id, String userid);
 	public int modifyViewState(EpiReviewVO epiReview);
 	public int modifyViewStateAll(EpiReviewVO epiReview);

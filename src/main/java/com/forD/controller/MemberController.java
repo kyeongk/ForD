@@ -10,6 +10,7 @@ import com.forD.domain.Criteria;
 import com.forD.domain.MemberVO;
 import com.forD.domain.PageDTO;
 import com.forD.service.MemberService;
+import com.forD.service.SignUpValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,14 +43,19 @@ public class MemberController {
 	
 	//회원가입처리
 	@PostMapping("/signUp")
-	public String signUp(MemberVO member, RedirectAttributes rttr) {
-		if(service.idDupliChk(member)==0&&service.emailDupliChk(member)==0) {
-			service.signUp(member);
-			rttr.addFlashAttribute("result", member.getUserid());
-		}else {
-			rttr.addFlashAttribute("result", "아이디와 이메일 중복확인을 해주세요");
-			return "/member/signUp";
+	public String signUp(MemberVO member, RedirectAttributes rttr, Model model) {
+		//화면의 입력 검사를 거치지 않은 요청도 서버에서 같은 규칙으로 걸러낸다
+		String invalid=SignUpValidator.validate(member);
+		if(invalid!=null) {
+			model.addAttribute("result", invalid);
+			return "member/signUp";
 		}
+		if(service.idDupliChk(member)!=0||service.emailDupliChk(member)!=0) {
+			model.addAttribute("result", "아이디와 이메일 중복확인을 해주세요");
+			return "member/signUp";
+		}
+		service.signUp(member);
+		rttr.addFlashAttribute("result", member.getUserid());
 		return "redirect:/customLogin";
 	}
 	
@@ -118,22 +124,6 @@ public class MemberController {
 		}
 		return "redirect:/";
 	}
-	//회원등급수정
-	/*@PostMapping("/modify")
-	public String modify(String auth, @RequestParam(value="userid") List<String> useridParams, @ModelAttribute("cri") Criteria cri, RedirectAttributes rttr ) {
-		log.info("왜 안되니"+auth);
-		ArrayList<AuthVO> useridList=new ArrayList<AuthVO>();
-		for(String params:useridParams) {
-			log.info("파람"+params);
-			AuthVO authVO=new AuthVO(params, auth);
-			log.info("1번째리스트:"+authVO.getUserid());
-			useridList.add(authVO);
-		}
-		service.modify(useridList);
-		log.info("왜 안되니2"+auth);
-		return "redirect:/member/memberList"+cri.getListLink();
-	}*/
-	
 	//회원등급수정(여러건)
 	@PostMapping("/modify")
 	@ResponseBody
@@ -162,13 +152,6 @@ public class MemberController {
 		rttr.addFlashAttribute("criLink", cri.getListLink());
 		return "redirect:/member/memberList";
 	}
-	
-	//회원삭제(한건)
-	/*@PostMapping("/remove")
-	public String remove(@RequestParam("userid") String userid, @ModelAttribute("cri") Criteria cri, RedirectAttributes rttr) {
-		service.remove(userid);
-		return "redirect:/member/memberList"+cri.getListLink();
-	}*/
 	
 	//회원삭제(여러건,관리자용)
 	@PostMapping("/remove")

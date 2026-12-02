@@ -7,6 +7,7 @@ import java.util.List;
 import com.forD.domain.AllDramaVO;
 import com.forD.domain.BoardAttachVO;
 import com.forD.domain.Criteria;
+import com.forD.domain.MyScheduleDTO;
 import com.forD.mapper.AllDramaMapper;
 import com.forD.mapper.BoardAttachMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -138,8 +139,8 @@ public class AllDramaServiceImpl implements AllDramaService{
 		return mapper.getWatchingList(userid);
 	}
 	@Override
-	public List<AllDramaVO> getWatchingList(){
-		return mapper.getWatchingList();
+	public MyScheduleDTO getMySchedule(String userid) {
+		return new MyScheduleDTO(mapper.getWatchingList(userid));
 	}
 	
 	@Override
