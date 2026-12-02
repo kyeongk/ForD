@@ -49,6 +49,33 @@ class SecurityRulesTests {
 	}
 
 	@Test
+	void everythingNotListedAsPublicNeedsLogin() throws Exception {
+		for (String path : new String[] { "/mySchedule", "/download?fileName=a.txt", "/epireview/pages/1/1/user1",
+				"/getAttachList?adminId=1", "/record/getAttachList?id=1", "/no/such/page" }) {
+			mvc.perform(get(path)).andExpect(redirectedUrl("/customLogin"));
+		}
+	}
+
+	@Test
+	void publicPagesStayOpen() throws Exception {
+		mvc.perform(get("/customLogin")).andExpect(status().isOk());
+		mvc.perform(get("/member/signUp")).andExpect(status().isOk());
+		mvc.perform(get("/accessError")).andExpect(status().isOk());
+		mvc.perform(get("/resources/js/epiReview.js")).andExpect(status().isOk());
+		mvc.perform(get("/display").param("fileName", "none.png")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void onlyAdminCanUploadOrDeleteFiles() throws Exception {
+		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+				.param("fileName", "a.png").param("type", "file")).andExpect(redirectedUrl("/accessError"));
+		mvc.perform(post("/uploadAjaxAction").with(user("user1").roles("USER")).with(csrf()))
+				.andExpect(redirectedUrl("/accessError"));
+		mvc.perform(post("/deleteFile").with(csrf()).param("fileName", "a.png").param("type", "file"))
+				.andExpect(redirectedUrl("/customLogin"));
+	}
+
+	@Test
 	void adminCanOpenAdminPages() throws Exception {
 		mvc.perform(get("/record/register").with(user("admin1").roles("ADMIN"))).andExpect(status().isOk());
 	}
@@ -62,13 +89,13 @@ class SecurityRulesTests {
 	void uploadFolderCannotBeEscaped() throws Exception {
 		mvc.perform(get("/display").param("fileName", "../../../../Windows/win.ini"))
 				.andExpect(status().isNotFound());
-		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+		mvc.perform(post("/deleteFile").with(user("admin1").roles("ADMIN")).with(csrf())
 				.param("fileName", "..\\..\\x.txt").param("type", "file")).andExpect(status().isNotFound());
 		//"s_" 를 지우면 "../" 가 되는 경로로 원본 삭제 로직을 속이는 시도
-		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+		mvc.perform(post("/deleteFile").with(user("admin1").roles("ADMIN")).with(csrf())
 				.param("fileName", ".s_./.s_./x.txt").param("type", "image")).andExpect(status().isNotFound());
 		//원본 이름이 ".." 이 되는 경우
-		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+		mvc.perform(post("/deleteFile").with(user("admin1").roles("ADMIN")).with(csrf())
 				.param("fileName", "s_..").param("type", "image")).andExpect(status().isNotFound());
 	}
 }

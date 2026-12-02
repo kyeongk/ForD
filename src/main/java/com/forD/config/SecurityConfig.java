@@ -48,14 +48,23 @@ public class SecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				//JSP 렌더링(forward)과 에러 페이지는 원래 요청에서 이미 검사했으므로 통과
 				.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
-				.requestMatchers("/member/memberList", "/record/modify", "/record/register", "/record/listForAdmin",
-						"/adminBoardModify", "/adminBoardRegister").hasRole("ADMIN")
-				.requestMatchers("/member/myInfo", "/watched/*", "/watching/*", "/wishes/*").authenticated()
-				//나머지는 기존처럼 열어두고 컨트롤러의 @PreAuthorize 로 제어
-				.anyRequest().permitAll())
+				//관리자 전용: 회원 관리, 드라마/게시판 등록·수정·삭제, 파일 업로드·삭제
+				.requestMatchers("/member/memberList", "/member/modify", "/member/remove",
+						"/record/register", "/record/modify", "/record/remove", "/record/removeAll",
+						"/record/dramaDupliChk", "/record/listForAdmin", "/record/record/listForAdmin",
+						"/adminBoardRegister", "/adminBoardModify", "/adminBoardRemove",
+						"/uploadAjaxAction", "/deleteFile").hasRole("ADMIN")
+				//로그인 없이 볼 수 있는 화면과 그 화면이 쓰는 요청만 공개
+				.requestMatchers("/", "/resources/**", "/favicon.ico", "/accessError", "/customLogout",
+						"/member/signUp", "/member/idDupliChk", "/member/emailDupliChk",
+						"/record/list", "/record/search", "/record/get",
+						"/notice", "/FAQ", "/display").permitAll()
+				//그 외에는 전부 로그인 필요 (새 URL을 추가하면 기본적으로 막힘)
+				.anyRequest().authenticated())
 			.formLogin(form -> form
 				.loginPage("/customLogin")
-				.loginProcessingUrl("/login"))
+				.loginProcessingUrl("/login")
+				.permitAll())
 			.logout(logout -> logout
 				.logoutUrl("/customLogout")
 				.invalidateHttpSession(true)
