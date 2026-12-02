@@ -7,11 +7,20 @@
 		select * from email_code_tbl where email=#{email} and purpose=#{purpose}
 	</select>
 
-	<!-- 이메일 + 용도가 기본 키라서, 다시 보내면 같은 줄을 새 인증번호로 바꾼다 -->
-	<insert id="save">
-		insert into email_code_tbl (email, purpose, codeHash, expiresAt, failures, sentAt)
+	<!-- 새 인증번호 저장은 아래 두 문장으로 한다. "마지막 발송 시각 확인"과 "저장"을 한 문장 안에서 하기 위해서다.
+	     따로 하면 요청을 동시에 여러 개 보내 재발송 간격(1분)을 건너뛰고, 그때마다 시도 횟수를 0으로 되돌릴 수 있다. -->
+
+	<!-- 이미 있는 번호를 새 번호로 바꾼다. 마지막 발송이 resendAfter 이전일 때만 바뀌고, 바뀌었으면 1 -->
+	<update id="replaceIfOlderThan">
+		update email_code_tbl
+		set codeHash=#{codeHash}, expiresAt=#{expiresAt}, failures=0, sentAt=#{sentAt}
+		where email=#{email} and purpose=#{purpose} and sentAt <![CDATA[<=]]> #{resendAfter}
+	</update>
+
+	<!-- 처음 보내는 경우. 이미 줄이 있으면(= 방금 다른 요청이 보냈으면) 아무것도 하지 않고 0 -->
+	<insert id="insertIfAbsent">
+		insert ignore into email_code_tbl (email, purpose, codeHash, expiresAt, failures, sentAt)
 		values (#{email}, #{purpose}, #{codeHash}, #{expiresAt}, 0, #{sentAt})
-		on duplicate key update codeHash=#{codeHash}, expiresAt=#{expiresAt}, failures=0, sentAt=#{sentAt}
 	</insert>
 
 	<!-- 인증번호를 비교하기 전에 "시도 한 번"을 먼저 기록한다.
@@ -27,6 +36,7 @@
 		delete from email_code_tbl where email=#{email} and purpose=#{purpose} and codeHash=#{codeHash}
 	</delete>
 
+	<!-- 발송에 실패한 번호를 지운다(그 번호일 때만) -->
 	<delete id="remove">
 		delete from email_code_tbl where email=#{email} and purpose=#{purpose}
 	</delete>

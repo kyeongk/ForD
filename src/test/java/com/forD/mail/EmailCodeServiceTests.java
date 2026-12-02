@@ -43,6 +43,9 @@ class EmailCodeServiceTests {
 		mailService = mock(MailService.class);
 		when(mailService.isEnabled()).thenReturn(true);
 		when(mailService.sendCode(anyString(), anyString(), anyString(), anyInt())).thenReturn(true);
+		when(mapper.insertIfAbsent(anyString(), anyString(), anyString(), any(), any())).thenReturn(1);
+		//기본 상태: 저장된 번호가 없다(바꿀 줄이 없으니 0, 새로 넣는 것은 성공)
+		when(mapper.replaceIfOlderThan(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(0);
 		service = new EmailCodeService(mapper, mailService, passwordEncoder);
 	}
 
@@ -74,11 +77,37 @@ class EmailCodeServiceTests {
 
 		ArgumentCaptor<String> hash = ArgumentCaptor.forClass(String.class);
 		ArgumentCaptor<Date> expiresAt = ArgumentCaptor.forClass(Date.class);
-		verify(mapper).save(eq(EMAIL), eq(SIGNUP), hash.capture(), expiresAt.capture(), any());
+		verify(mapper).insertIfAbsent(eq(EMAIL), eq(SIGNUP), hash.capture(), expiresAt.capture(), any());
 		assertNotEquals(code.getValue(), hash.getValue());
 		assertTrue(passwordEncoder.matches(code.getValue(), hash.getValue()));
 		long validFor = expiresAt.getValue().getTime() - System.currentTimeMillis();
 		assertTrue(validFor > 9 * 60_000L && validFor <= 10 * 60_000L);
+	}
+
+	@Test
+	void simultaneousRequestsCannotSkipTheResendInterval() {
+		//두 요청이 동시에 "보낸 지 1분이 지났다"고 판단했더라도, DB 의 조건부 저장에 성공한 쪽만 보낸다.
+		//저장에 실패한 쪽(이미 다른 요청이 방금 저장함)은 메일도 보내지 않는다
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 2, 61_000));
+		when(mapper.replaceIfOlderThan(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(0);
+		when(mapper.insertIfAbsent(anyString(), anyString(), anyString(), any(), any())).thenReturn(0);
+
+		assertEquals(SendResult.TOO_SOON, service.send(EMAIL, SIGNUP));
+		verify(mailService, never()).sendCode(anyString(), anyString(), anyString(), anyInt());
+	}
+
+	@Test
+	void resendIsOnlyAllowedAMinuteAfterTheLastOne() {
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 0, 61_000));
+		when(mapper.replaceIfOlderThan(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(1);
+
+		service.send(EMAIL, SIGNUP);
+
+		//"이 시각 이전에 보낸 번호만 바꿔도 된다"는 기준이 정확히 1분 전이다
+		ArgumentCaptor<Date> sentAt = ArgumentCaptor.forClass(Date.class);
+		ArgumentCaptor<Date> resendAfter = ArgumentCaptor.forClass(Date.class);
+		verify(mapper).replaceIfOlderThan(eq(EMAIL), eq(SIGNUP), anyString(), any(), sentAt.capture(), resendAfter.capture());
+		assertEquals(EmailCodeService.RESEND_SECONDS * 1000L, sentAt.getValue().getTime() - resendAfter.getValue().getTime());
 	}
 
 	@Test
@@ -92,15 +121,17 @@ class EmailCodeServiceTests {
 	@Test
 	void resendsAfterAMinuteWithAFreshCode() {
 		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 3, 61_000));
+		when(mapper.replaceIfOlderThan(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(1);
 
 		assertEquals(SendResult.SENT, service.send(EMAIL, SIGNUP));
-		verify(mapper).save(eq(EMAIL), eq(SIGNUP), anyString(), any(), any());
+		verify(mapper).replaceIfOlderThan(eq(EMAIL), eq(SIGNUP), anyString(), any(), any(), any());
 	}
 
 	@Test
 	void usedUpAttemptsDoNotLockTheAddress() {
 		//남이 일부러 틀려서 주인의 가입이나 비밀번호 찾기를 막을 수 없도록, 시도를 다 써도 새 번호는 받을 수 있다
 		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", EmailCodeService.MAX_ATTEMPTS, 61_000));
+		when(mapper.replaceIfOlderThan(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(1);
 
 		assertEquals(SendResult.SENT, service.send(EMAIL, SIGNUP));
 	}
@@ -121,7 +152,7 @@ class EmailCodeServiceTests {
 		when(mailService.isEnabled()).thenReturn(false);
 
 		assertEquals(SendResult.MAIL_OFF, service.send(EMAIL, SIGNUP));
-		verify(mapper, never()).save(any(), any(), any(), any(), any());
+		verify(mapper, never()).insertIfAbsent(any(), any(), any(), any(), any());
 	}
 
 	@Test
@@ -129,7 +160,7 @@ class EmailCodeServiceTests {
 		when(mailService.sendCode(anyString(), anyString(), anyString(), anyInt())).thenReturn(false);
 
 		assertEquals(SendResult.FAILED, service.send(EMAIL, SIGNUP));
-		verify(mapper).remove(EMAIL, SIGNUP);
+		verify(mapper).consume(eq(EMAIL), eq(SIGNUP), anyString());
 	}
 
 	// ---------- 확인 ----------

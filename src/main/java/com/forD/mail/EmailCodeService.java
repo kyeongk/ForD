@@ -52,10 +52,19 @@ public class EmailCodeService {
 			return SendResult.TOO_SOON;
 		}
 		String code=newCode();
-		//보내기 전에 저장해 둔다. 발송이 실패하면 지워서 바로 다시 시도할 수 있게 한다
-		mapper.save(email, purpose, passwordEncoder.encode(code), new Date(now.getTime()+VALID_MINUTES*60_000L), now);
+		//보내기 전에 저장해 둔다. 발송이 실패하면 방금 저장한 번호를 지워서 바로 다시 시도할 수 있게 한다
+		String codeHash=passwordEncoder.encode(code);
+		Date expiresAt=new Date(now.getTime()+VALID_MINUTES*60_000L);
+		Date resendAfter=new Date(now.getTime()-RESEND_SECONDS*1000L);
+		//위의 간격 확인은 빠르게 돌려보내기 위한 것이고, 실제 판정은 DB 의 조건부 저장이 한다.
+		//동시에 들어온 요청 중 하나만 저장에 성공하므로, 한 주소에 대해 1분에 번호 하나(= 시도 5번)를 넘길 수 없다
+		boolean stored=mapper.replaceIfOlderThan(email, purpose, codeHash, expiresAt, now, resendAfter)==1
+				||mapper.insertIfAbsent(email, purpose, codeHash, expiresAt, now)==1;
+		if(!stored) {
+			return SendResult.TOO_SOON;
+		}
 		if(!mailService.sendCode(email, label(purpose), code, VALID_MINUTES)) {
-			mapper.remove(email, purpose);
+			mapper.consume(email, purpose, codeHash);
 			return SendResult.FAILED;
 		}
 		return SendResult.SENT;

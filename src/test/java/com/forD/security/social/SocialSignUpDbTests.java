@@ -351,11 +351,36 @@ class SocialSignUpDbTests {
 		assertEquals(CheckResult.EXPIRED, emailCodes.check("fresh-start@example.com", EmailCodeService.RESET, code.getValue()));
 
 		//1분이 지난 것처럼 발송 시각만 뒤로 돌린 뒤 다시 받는다
-		emailCodeMapper.save("fresh-start@example.com", EmailCodeService.RESET, "x",
-				new java.util.Date(System.currentTimeMillis() + 600_000), new java.util.Date(System.currentTimeMillis() - 120_000));
+		emailCodeMapper.replaceIfOlderThan("fresh-start@example.com", EmailCodeService.RESET, "x",
+				new java.util.Date(System.currentTimeMillis() + 600_000), new java.util.Date(System.currentTimeMillis() - 120_000),
+				new java.util.Date(System.currentTimeMillis() + 86_400_000));
 		assertEquals(SendResult.SENT, emailCodes.send("fresh-start@example.com", EmailCodeService.RESET));
 		assertEquals(0, emailCodeMapper.find("fresh-start@example.com", EmailCodeService.RESET).getFailures());
 		assertEquals(CheckResult.OK, emailCodes.check("fresh-start@example.com", EmailCodeService.RESET, code.getValue()));
+	}
+
+	@Test
+	void newCodeIsStoredOnlyWhenTheLastOneIsOldEnough() {
+		java.util.Date now = new java.util.Date();
+		java.util.Date expires = new java.util.Date(now.getTime() + 600_000);
+		java.util.Date aMinuteAgo = new java.util.Date(now.getTime() - 60_000);
+
+		//처음: 바꿀 줄이 없고, 새로 넣는 것은 한 번만 된다
+		assertEquals(0, emailCodeMapper.replaceIfOlderThan("gap@example.com", "signup", "h1", expires, now, aMinuteAgo));
+		assertEquals(1, emailCodeMapper.insertIfAbsent("gap@example.com", "signup", "h1", expires, now));
+		assertEquals(0, emailCodeMapper.insertIfAbsent("gap@example.com", "signup", "h2", expires, now));
+
+		//방금 보낸 번호는 바뀌지 않는다
+		assertEquals(0, emailCodeMapper.replaceIfOlderThan("gap@example.com", "signup", "h3", expires, now, aMinuteAgo));
+		assertEquals("h1", emailCodeMapper.find("gap@example.com", "signup").getCodeHash());
+
+		//1분이 지난 뒤에는 바뀌고, 시도 횟수도 새로 시작한다
+		emailCodeMapper.claimAttempt("gap@example.com", "signup", 5, now);
+		java.util.Date later = new java.util.Date(now.getTime() + 61_000);
+		assertEquals(1, emailCodeMapper.replaceIfOlderThan("gap@example.com", "signup", "h4",
+				new java.util.Date(later.getTime() + 600_000), later, new java.util.Date(later.getTime() - 60_000)));
+		assertEquals("h4", emailCodeMapper.find("gap@example.com", "signup").getCodeHash());
+		assertEquals(0, emailCodeMapper.find("gap@example.com", "signup").getFailures());
 	}
 
 	@Test
