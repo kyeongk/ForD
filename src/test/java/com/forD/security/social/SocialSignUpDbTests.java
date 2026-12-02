@@ -340,29 +340,22 @@ class SocialSignUpDbTests {
 	}
 
 	@Test
-	void gettingANewCodeDoesNotResetTheAttempts() {
-		//번호를 다시 받아도 시도 횟수가 이어지고, 다 쓰면 새 번호도 받을 수 없다
+	void wrongGuessesNeverLockTheAddressANewCodeStartsFresh() {
+		//남이 일부러 틀려도 그 이메일이 잠기지는 않는다. 번호를 다시 받으면 새 번호로 정상 진행된다
 		ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
 		EmailCodeService emailCodes = emailCodesCapturing(code);
-		emailCodes.send("carry@example.com", EmailCodeService.RESET);
-		for (int i = 0; i < 3; i++) {
-			emailCodes.check("carry@example.com", EmailCodeService.RESET, "abc");
+		emailCodes.send("fresh-start@example.com", EmailCodeService.RESET);
+		for (int i = 0; i < EmailCodeService.MAX_ATTEMPTS; i++) {
+			emailCodes.check("fresh-start@example.com", EmailCodeService.RESET, "00000000");
 		}
-		assertEquals(3, emailCodeMapper.find("carry@example.com", EmailCodeService.RESET).getFailures());
+		assertEquals(CheckResult.EXPIRED, emailCodes.check("fresh-start@example.com", EmailCodeService.RESET, code.getValue()));
 
 		//1분이 지난 것처럼 발송 시각만 뒤로 돌린 뒤 다시 받는다
-		emailCodeMapper.save("carry@example.com", EmailCodeService.RESET, "x", new java.util.Date(System.currentTimeMillis() + 600_000),
-				new java.util.Date(System.currentTimeMillis() - 120_000), new java.util.Date(System.currentTimeMillis() - 1_800_000));
-		assertEquals(SendResult.SENT, emailCodes.send("carry@example.com", EmailCodeService.RESET));
-		assertEquals(3, emailCodeMapper.find("carry@example.com", EmailCodeService.RESET).getFailures());
-
-		//남은 두 번을 틀리면 방금 받은 맞는 번호도 통하지 않고, 새 번호도 받을 수 없다
-		emailCodes.check("carry@example.com", EmailCodeService.RESET, "abc");
-		emailCodes.check("carry@example.com", EmailCodeService.RESET, "abc");
-		assertEquals(CheckResult.EXPIRED, emailCodes.check("carry@example.com", EmailCodeService.RESET, code.getValue()));
-		emailCodeMapper.save("carry@example.com", EmailCodeService.RESET, "x", new java.util.Date(System.currentTimeMillis() + 600_000),
-				new java.util.Date(System.currentTimeMillis() - 120_000), new java.util.Date(System.currentTimeMillis() - 1_800_000));
-		assertEquals(SendResult.LOCKED, emailCodes.send("carry@example.com", EmailCodeService.RESET));
+		emailCodeMapper.save("fresh-start@example.com", EmailCodeService.RESET, "x",
+				new java.util.Date(System.currentTimeMillis() + 600_000), new java.util.Date(System.currentTimeMillis() - 120_000));
+		assertEquals(SendResult.SENT, emailCodes.send("fresh-start@example.com", EmailCodeService.RESET));
+		assertEquals(0, emailCodeMapper.find("fresh-start@example.com", EmailCodeService.RESET).getFailures());
+		assertEquals(CheckResult.OK, emailCodes.check("fresh-start@example.com", EmailCodeService.RESET, code.getValue()));
 	}
 
 	@Test

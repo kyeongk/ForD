@@ -65,16 +65,16 @@ class EmailCodeServiceTests {
 	// ---------- 발송 ----------
 
 	@Test
-	void sendsASixDigitCodeAndStoresOnlyItsHash() {
+	void sendsAnEightDigitCodeAndStoresOnlyItsHash() {
 		assertEquals(SendResult.SENT, service.send(EMAIL, SIGNUP));
 
 		ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
 		verify(mailService).sendCode(eq(EMAIL), eq("회원가입"), code.capture(), eq(EmailCodeService.VALID_MINUTES));
-		assertTrue(code.getValue().matches("\\d{6}"));
+		assertTrue(code.getValue().matches("\\d{8}"));
 
 		ArgumentCaptor<String> hash = ArgumentCaptor.forClass(String.class);
 		ArgumentCaptor<Date> expiresAt = ArgumentCaptor.forClass(Date.class);
-		verify(mapper).save(eq(EMAIL), eq(SIGNUP), hash.capture(), expiresAt.capture(), any(), any());
+		verify(mapper).save(eq(EMAIL), eq(SIGNUP), hash.capture(), expiresAt.capture(), any());
 		assertNotEquals(code.getValue(), hash.getValue());
 		assertTrue(passwordEncoder.matches(code.getValue(), hash.getValue()));
 		long validFor = expiresAt.getValue().getTime() - System.currentTimeMillis();
@@ -83,40 +83,37 @@ class EmailCodeServiceTests {
 
 	@Test
 	void doesNotResendWithinAMinute() {
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", 0, 30_000));
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 0, 30_000));
 
 		assertEquals(SendResult.TOO_SOON, service.send(EMAIL, SIGNUP));
 		verify(mailService, never()).sendCode(anyString(), anyString(), anyString(), anyInt());
 	}
 
 	@Test
-	void resendsAfterAMinuteAndCarriesRecentAttemptsOver() {
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", 3, 61_000));
+	void resendsAfterAMinuteWithAFreshCode() {
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 3, 61_000));
 
 		assertEquals(SendResult.SENT, service.send(EMAIL, SIGNUP));
-
-		//다시 받아도 최근 30분 안의 시도 횟수는 이어지도록, 그 기준 시각을 함께 넘긴다
-		ArgumentCaptor<Date> sentAt = ArgumentCaptor.forClass(Date.class);
-		ArgumentCaptor<Date> carrySince = ArgumentCaptor.forClass(Date.class);
-		verify(mapper).save(eq(EMAIL), eq(SIGNUP), anyString(), any(), sentAt.capture(), carrySince.capture());
-		assertEquals(EmailCodeService.LOCK_MINUTES * 60_000L, sentAt.getValue().getTime() - carrySince.getValue().getTime());
+		verify(mapper).save(eq(EMAIL), eq(SIGNUP), anyString(), any(), any());
 	}
 
 	@Test
-	void usedUpAttemptsBlockNewCodesForAWhile() {
-		//5번을 다 쓴 뒤에는 1분이 지나도 새 번호를 주지 않는다(계속 받아 가며 맞히는 것을 막는다)
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", EmailCodeService.MAX_ATTEMPTS, 5 * 60_000));
+	void usedUpAttemptsDoNotLockTheAddress() {
+		//남이 일부러 틀려서 주인의 가입이나 비밀번호 찾기를 막을 수 없도록, 시도를 다 써도 새 번호는 받을 수 있다
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", EmailCodeService.MAX_ATTEMPTS, 61_000));
 
-		assertEquals(SendResult.LOCKED, service.send(EMAIL, SIGNUP));
-		verify(mailService, never()).sendCode(anyString(), anyString(), anyString(), anyInt());
-		verify(mapper, never()).save(any(), any(), any(), any(), any(), any());
+		assertEquals(SendResult.SENT, service.send(EMAIL, SIGNUP));
 	}
 
 	@Test
-	void lockEndsAfterThirtyMinutes() {
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", EmailCodeService.MAX_ATTEMPTS, 31 * 60_000));
-
-		assertEquals(SendResult.SENT, service.send(EMAIL, SIGNUP));
+	void codesAreEightRandomDigits() {
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (int i = 0; i < 200; i++) {
+			String code = EmailCodeService.newCode();
+			assertTrue(code.matches("\\d{8}"), code);
+			seen.add(code);
+		}
+		assertTrue(seen.size() > 190);
 	}
 
 	@Test
@@ -124,7 +121,7 @@ class EmailCodeServiceTests {
 		when(mailService.isEnabled()).thenReturn(false);
 
 		assertEquals(SendResult.MAIL_OFF, service.send(EMAIL, SIGNUP));
-		verify(mapper, never()).save(any(), any(), any(), any(), any(), any());
+		verify(mapper, never()).save(any(), any(), any(), any(), any());
 	}
 
 	@Test
@@ -140,20 +137,20 @@ class EmailCodeServiceTests {
 	@Test
 	void correctCodePassesAndIsConsumed() {
 		attemptAllowed();
-		EmailCodeVO code = saved("123456", 1, 0);
+		EmailCodeVO code = saved("12345678", 1, 0);
 		when(mapper.find(EMAIL, SIGNUP)).thenReturn(code);
 		when(mapper.consume(EMAIL, SIGNUP, code.getCodeHash())).thenReturn(1);
 
-		assertEquals(CheckResult.OK, service.check(EMAIL, SIGNUP, " 123456 "));
+		assertEquals(CheckResult.OK, service.check(EMAIL, SIGNUP, " 12345678 "));
 	}
 
 	@Test
 	void attemptIsRecordedBeforeTheCodeIsCompared() {
 		//횟수를 먼저 차감하고 비교해야, 동시에 여러 요청을 보내도 제한을 넘겨 시도할 수 없다
 		attemptAllowed();
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", 1, 0));
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 1, 0));
 
-		assertEquals(CheckResult.WRONG, service.check(EMAIL, SIGNUP, "000000"));
+		assertEquals(CheckResult.WRONG, service.check(EMAIL, SIGNUP, "00000000"));
 
 		InOrder order = inOrder(mapper);
 		order.verify(mapper).claimAttempt(eq(EMAIL), eq(SIGNUP), eq(EmailCodeService.MAX_ATTEMPTS), any());
@@ -165,9 +162,9 @@ class EmailCodeServiceTests {
 	void noAttemptLeftOrExpiredMeansTheCodeIsNeverCompared() {
 		//DB 가 시도를 받아 주지 않으면(횟수 초과, 만료, 없는 번호) 맞는 번호를 넣어도 통과하지 못한다
 		when(mapper.claimAttempt(any(), any(), anyInt(), any())).thenReturn(0);
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", EmailCodeService.MAX_ATTEMPTS, 0));
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", EmailCodeService.MAX_ATTEMPTS, 0));
 
-		assertEquals(CheckResult.EXPIRED, service.check(EMAIL, SIGNUP, "123456"));
+		assertEquals(CheckResult.EXPIRED, service.check(EMAIL, SIGNUP, "12345678"));
 		verify(mapper, never()).find(any(), any());
 		verify(mapper, never()).consume(any(), any(), any());
 	}
@@ -176,17 +173,17 @@ class EmailCodeServiceTests {
 	void codeAlreadyConsumedByAnotherRequestFails() {
 		//같은 번호로 두 요청이 동시에 들어오면 먼저 지운 쪽만 성공한다
 		attemptAllowed();
-		EmailCodeVO code = saved("123456", 1, 0);
+		EmailCodeVO code = saved("12345678", 1, 0);
 		when(mapper.find(EMAIL, SIGNUP)).thenReturn(code);
 		when(mapper.consume(EMAIL, SIGNUP, code.getCodeHash())).thenReturn(0);
 
-		assertEquals(CheckResult.EXPIRED, service.check(EMAIL, SIGNUP, "123456"));
+		assertEquals(CheckResult.EXPIRED, service.check(EMAIL, SIGNUP, "12345678"));
 	}
 
 	@Test
 	void missingCodeIsWrongNotACrash() {
 		attemptAllowed();
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", 1, 0));
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 1, 0));
 
 		assertEquals(CheckResult.WRONG, service.check(EMAIL, SIGNUP, null));
 	}
@@ -195,9 +192,9 @@ class EmailCodeServiceTests {
 	void codeForOnePurposeDoesNotWorkForAnother() {
 		//가입용으로 받은 번호로 비밀번호를 재설정할 수 없다(용도별로 따로 저장된다)
 		attemptAllowed();
-		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("123456", 1, 0));
+		when(mapper.find(EMAIL, SIGNUP)).thenReturn(saved("12345678", 1, 0));
 
-		assertEquals(CheckResult.EXPIRED, service.check(EMAIL, EmailCodeService.RESET, "123456"));
+		assertEquals(CheckResult.EXPIRED, service.check(EMAIL, EmailCodeService.RESET, "12345678"));
 	}
 
 	// ---------- 요청 횟수 제한 ----------

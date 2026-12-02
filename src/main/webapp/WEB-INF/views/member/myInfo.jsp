@@ -75,7 +75,7 @@
                    				</c:if>
                    				<c:if test="${!member.emailVerified }">
                    				<td>
-                   					<input class="form-control joinInput" type='text' id='emailCodeInput' placeholder="인증번호 6자리" maxlength="6" autocomplete="off">
+                   					<input class="form-control joinInput" type='text' id='emailCodeInput' placeholder="인증번호 8자리" maxlength="8" autocomplete="off">
                    					<p class="help-block" id='emailcodecheck'>아직 인증되지 않은 이메일입니다.</p>
                    				</td>
                    				<td><button class="btn myInfoBtn" id='emailCodeSendBtn'>인증번호 받기</button> <button class="btn myInfoBtn" id='emailCodeCheckBtn'>확인</button></td>
@@ -150,8 +150,6 @@ $(document).ready(function(e){
 			if(result=="sent"){
 				$("#emailcodecheck").html("저장된 이메일로 인증번호를 보냈습니다. 10분 안에 입력해주세요.");
 				$("#emailCodeInput").focus();
-			}else if(result=="locked"){
-				$("#emailcodecheck").html("인증번호를 여러 번 틀렸습니다. 30분 뒤에 다시 받을 수 있습니다.");
 			}else if(result=="wait"){
 				$("#emailcodecheck").html("방금 보냈습니다. 1분 뒤에 다시 받을 수 있습니다.");
 			}else if(result=="limit"){

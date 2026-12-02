@@ -7,15 +7,11 @@
 		select * from email_code_tbl where email=#{email} and purpose=#{purpose}
 	</select>
 
-	<!-- 이메일 + 용도가 기본 키라서, 다시 보내면 같은 줄을 새 인증번호로 바꾼다.
-	     시도 횟수는 최근(carryFailuresSince 이후)에 보낸 번호가 있었다면 이어서 센다. 다시 받는 것으로 횟수 제한을 되돌릴 수 없게 하기 위해서다.
-	     (ON DUPLICATE KEY UPDATE 는 왼쪽부터 처리하므로 failures 를 sentAt 보다 먼저 써서 "이전 발송 시각"과 비교한다) -->
+	<!-- 이메일 + 용도가 기본 키라서, 다시 보내면 같은 줄을 새 인증번호로 바꾼다 -->
 	<insert id="save">
 		insert into email_code_tbl (email, purpose, codeHash, expiresAt, failures, sentAt)
 		values (#{email}, #{purpose}, #{codeHash}, #{expiresAt}, 0, #{sentAt})
-		on duplicate key update
-			failures=if(sentAt <![CDATA[>]]> #{carryFailuresSince}, failures, 0),
-			codeHash=#{codeHash}, expiresAt=#{expiresAt}, sentAt=#{sentAt}
+		on duplicate key update codeHash=#{codeHash}, expiresAt=#{expiresAt}, failures=0, sentAt=#{sentAt}
 	</insert>
 
 	<!-- 인증번호를 비교하기 전에 "시도 한 번"을 먼저 기록한다.

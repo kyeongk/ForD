@@ -46,7 +46,6 @@ public class EmailController {
 		return switch(result) {
 			case SENT -> "sent";
 			case TOO_SOON -> "wait";
-			case LOCKED -> "locked";
 			case MAIL_OFF -> "off";
 			case FAILED -> "fail";
 		};

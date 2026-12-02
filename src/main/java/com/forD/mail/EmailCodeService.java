@@ -12,11 +12,14 @@ import org.springframework.stereotype.Service;
 import lombok.AllArgsConstructor;
 
 //이메일 인증번호 발급과 확인.
-// - 6자리 숫자, 10분 유효, 한 번만 쓸 수 있다
-// - 5번까지만 시도할 수 있다. 다시 받아도 30분 안에는 횟수가 이어지고, 다 쓰면 30분 동안 새 번호도 받을 수 없다
-//   (6자리 숫자는 경우의 수가 적어서, 시도 횟수를 묶어 두지 않으면 계속 받아 가며 맞힐 수 있다)
-// - 같은 주소로는 1분에 한 번만 보낸다
+// - 8자리 숫자, 10분 유효, 한 번만 쓸 수 있다
+// - 번호 하나에 5번까지만 시도할 수 있고, 같은 주소로는 1분에 한 번만 보낸다
 // - 인증번호는 해시로만 저장한다
+//
+//맞혀 보기(무차별 대입)를 막는 방법으로 "여러 번 틀리면 그 이메일을 한동안 잠그기"는 쓰지 않는다.
+//잠금은 남이 일부러 틀려서 주인의 가입이나 비밀번호 찾기를 막는 데 쓰일 수 있기 때문이다.
+//대신 번호를 8자리로 길게 해서, 한 주소에 대해 시도할 수 있는 속도(1분에 5번)로는 사실상 맞힐 수 없게 한다.
+//  1억 가지 / 하루 최대 7,200번  ->  평균 19년
 @Service
 @AllArgsConstructor
 public class EmailCodeService {
@@ -25,12 +28,12 @@ public class EmailCodeService {
 	public static final String VERIFY="verify";
 	public static final String RESET="reset";
 
+	public static final int CODE_LENGTH=8;
 	public static final int VALID_MINUTES=10;
 	public static final int MAX_ATTEMPTS=5;
 	public static final int RESEND_SECONDS=60;
-	public static final int LOCK_MINUTES=30;
 
-	public enum SendResult { SENT, TOO_SOON, LOCKED, MAIL_OFF, FAILED }
+	public enum SendResult { SENT, TOO_SOON, MAIL_OFF, FAILED }
 	public enum CheckResult { OK, WRONG, EXPIRED }
 
 	private static final SecureRandom RANDOM=new SecureRandom();
@@ -44,24 +47,15 @@ public class EmailCodeService {
 			return SendResult.MAIL_OFF;
 		}
 		Date now=new Date();
-		Date lockWindowStart=new Date(now.getTime()-LOCK_MINUTES*60_000L);
 		EmailCodeVO last=mapper.find(email, purpose);
-		if(last!=null) {
-			if(now.getTime()-last.getSentAt().getTime()<RESEND_SECONDS*1000L) {
-				return SendResult.TOO_SOON;
-			}
-			//시도 횟수를 다 썼으면 잠시 새 번호도 주지 않는다
-			if(last.getFailures()>=MAX_ATTEMPTS&&last.getSentAt().after(lockWindowStart)) {
-				return SendResult.LOCKED;
-			}
+		if(last!=null&&now.getTime()-last.getSentAt().getTime()<RESEND_SECONDS*1000L) {
+			return SendResult.TOO_SOON;
 		}
-		String code=String.format("%06d", RANDOM.nextInt(1_000_000));
-		//보내기 전에 저장해 둔다. 발송이 실패했고 이전 기록이 없었다면 지워서 바로 다시 시도할 수 있게 한다
-		mapper.save(email, purpose, passwordEncoder.encode(code), new Date(now.getTime()+VALID_MINUTES*60_000L), now, lockWindowStart);
+		String code=newCode();
+		//보내기 전에 저장해 둔다. 발송이 실패하면 지워서 바로 다시 시도할 수 있게 한다
+		mapper.save(email, purpose, passwordEncoder.encode(code), new Date(now.getTime()+VALID_MINUTES*60_000L), now);
 		if(!mailService.sendCode(email, label(purpose), code, VALID_MINUTES)) {
-			if(last==null) {
-				mapper.remove(email, purpose);
-			}
+			mapper.remove(email, purpose);
 			return SendResult.FAILED;
 		}
 		return SendResult.SENT;
@@ -82,6 +76,15 @@ public class EmailCodeService {
 		}
 		//맞혔으면 지워서 한 번만 쓸 수 있게 한다. 동시에 들어온 다른 요청이 먼저 썼다면 실패로 본다
 		return mapper.consume(email, purpose, saved.getCodeHash())==1?CheckResult.OK:CheckResult.EXPIRED;
+	}
+
+	//CODE_LENGTH 자리 숫자(앞자리가 0일 수 있다)
+	static String newCode() {
+		StringBuilder code=new StringBuilder(CODE_LENGTH);
+		for(int i=0;i<CODE_LENGTH;i++) {
+			code.append(RANDOM.nextInt(10));
+		}
+		return code.toString();
 	}
 
 	private static String label(String purpose) {

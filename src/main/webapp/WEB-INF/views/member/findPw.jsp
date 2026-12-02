@@ -23,7 +23,7 @@
                 <div id='findPwResetDiv' style='display:none'>
                 	<hr>
 	                <div class="form-group">
-	                    <input class="form-control loginInput" placeholder="인증번호 6자리" id='findPwCode' type="text" maxlength="6" autocomplete="off">
+	                    <input class="form-control loginInput" placeholder="인증번호 8자리" id='findPwCode' type="text" maxlength="8" autocomplete="off">
 	                </div>
 	                <div class="form-group">
 	                    <input class="form-control loginInput" placeholder="새 비밀번호" id='findPwNew' type="password">
@@ -96,7 +96,7 @@ $(document).ready(function(){
 				$("#findPwResetMsg").html("요청이 너무 많습니다. 잠시 후 다시 시도해주세요.");
 			}else{
 				//틀린 번호, 만료, 시도 횟수 초과를 구분해 알려주지 않는다
-				$("#findPwResetMsg").html("인증번호가 일치하지 않거나 만료되었습니다. 여러 번 틀렸다면 30분 뒤에 다시 받아주세요.");
+				$("#findPwResetMsg").html("인증번호가 일치하지 않거나 만료되었습니다. 여러 번 틀렸다면 인증번호를 다시 받아주세요.");
 			}
 		});
 	});
