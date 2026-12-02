@@ -1,0 +1,55 @@
+package com.forD;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+//DB 없이 확인할 수 있는 접근 권한 규칙 테스트
+@SpringBootTest
+@AutoConfigureMockMvc
+class SecurityRulesTests {
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Test
+	void anonymousIsSentToLoginPage() throws Exception {
+		mvc.perform(get("/watched/list")).andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(get("/record/register")).andExpect(redirectedUrl("/customLogin"));
+	}
+
+	@Test
+	void normalUserCannotOpenAdminPages() throws Exception {
+		mvc.perform(get("/member/memberList").with(user("user1").roles("USER")))
+				.andExpect(redirectedUrl("/accessError"));
+		mvc.perform(get("/adminBoardRegister").with(user("user1").roles("USER")))
+				.andExpect(redirectedUrl("/accessError"));
+	}
+
+	@Test
+	void adminCanOpenAdminPages() throws Exception {
+		mvc.perform(get("/record/register").with(user("admin1").roles("ADMIN"))).andExpect(status().isOk());
+	}
+
+	@Test
+	void postWithoutCsrfTokenIsRejected() throws Exception {
+		mvc.perform(post("/member/signUp").param("userid", "x")).andExpect(redirectedUrl("/accessError"));
+	}
+
+	@Test
+	void uploadFolderCannotBeEscaped() throws Exception {
+		mvc.perform(get("/display").param("fileName", "../../../../Windows/win.ini"))
+				.andExpect(status().isNotFound());
+		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+				.param("fileName", "..\\..\\x.txt").param("type", "file")).andExpect(status().isNotFound());
+	}
+}

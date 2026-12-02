@@ -7,11 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
+@Service
 public class CustomUserDetailsService implements UserDetailsService{
 	@Setter(onMethod_= {@Autowired})
 	private MemberMapper memberMapper;
@@ -21,9 +23,10 @@ public class CustomUserDetailsService implements UserDetailsService{
 		log.warn("Load User By UserName: "+userName);
 		//userName means userid
 		MemberVO vo=memberMapper.read(userName);
-		log.warn("queried by member mapper: "+vo);
-		
-		return vo==null?null:new CustomUser(vo);
+		if(vo==null) {
+			throw new UsernameNotFoundException(userName);
+		}
+		return new CustomUser(vo);
 	}
 
 }

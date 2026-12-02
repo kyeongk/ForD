@@ -3,6 +3,7 @@ package com.forD.controller;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -13,6 +14,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
+import com.forD.config.UploadStorage;
 import com.forD.domain.AttachFileDTO;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -22,7 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,34 +31,16 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
+import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import net.coobird.thumbnailator.Thumbnailator;
 
 @Controller
 @Log4j2
+@AllArgsConstructor
 public class UploadController {
-	@GetMapping("/uploadForm")
-	public void uploadForm() {
-	}
-	
-	//Form태그로 파일 업로드
-	@PostMapping("/uploadFormAction")
-	public void uploadFormPost(MultipartFile[] uploadFile, Model model) {
-		String uploadFolder="C:\\YKProject\\forD\\upload";
-		for (MultipartFile multipartFile : uploadFile) {
-			
-			File saveFile=new File(uploadFolder,multipartFile.getOriginalFilename());
-			try {
-				multipartFile.transferTo(saveFile);
-			}catch(Exception e) {
-				log.error(e.getMessage());
-			}//end catch
-		}//end for
-	}
-	@GetMapping("/uploadAjax")
-	public void uploadAjax() {
-	}
-	
+	private UploadStorage storage;
+
 	//날짜 폴더 생성
 	private String getFolder() {
 		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
@@ -65,105 +48,110 @@ public class UploadController {
 		String str=sdf.format(date);
 		return str.replace("-", File.separator);
 	}
-	
+
 	//이미지 타입인지 체크
 	private boolean checkImageType(File file) {
 		try {
 			String contentType=Files.probeContentType(file.toPath());
-			return contentType.startsWith("image");
+			return contentType!=null&&contentType.startsWith("image");
 		}catch(IOException e) {
-			//TODO Auto-generated catch block
-			e.printStackTrace();
+			log.error(e.getMessage());
 		}
 		return false;
 	}
-	
+
 	//Ajax로 파일 업로드
 	@PreAuthorize("isAuthenticated()")
 	@PostMapping(value="/uploadAjaxAction", produces=MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity<List<AttachFileDTO>> uploadAjaxPost(MultipartFile[] uploadFile) {
 		List<AttachFileDTO> list=new ArrayList<>();
-		String uploadFolder="C:\\YKProject\\forD\\upload";
-		
+
 		String uploadFolderPath=getFolder();
 		//make folder-----
-		File uploadPath=new File(uploadFolder, uploadFolderPath);
-		
+		File uploadPath=storage.resolve(uploadFolderPath).toFile();
+
 		if(uploadPath.exists()==false) {
 			uploadPath.mkdirs();
 		}
 		//make yyyy/MM/dd folder
-		
+
 		for(MultipartFile multipartFile : uploadFile) {
 			AttachFileDTO attachDTO=new AttachFileDTO();
 			String uploadFileName=multipartFile.getOriginalFilename();
-			
+
 			//IE has file path
-			uploadFileName=uploadFileName.substring(uploadFileName.lastIndexOf("\\")+1);
+			uploadFileName=uploadFileName.substring(Math.max(uploadFileName.lastIndexOf("\\"),uploadFileName.lastIndexOf("/"))+1);
 			attachDTO.setFileName(uploadFileName);
-			
+
 			UUID uuid=UUID.randomUUID();
 			uploadFileName=uuid.toString()+"_"+uploadFileName;
-			
-			//File saveFile=new File(uploadFolder,uploadFileName);
-			
-			
+
 			try {
-				File saveFile=new File(uploadPath, uploadFileName);
+				File saveFile=storage.resolve(uploadFolderPath, uploadFileName).toFile();
 				multipartFile.transferTo(saveFile);
-				
+
 				attachDTO.setUuid(uuid.toString());
 				attachDTO.setUploadPath(uploadFolderPath);
 				//check image type file
 				if(checkImageType(saveFile)) {
 					attachDTO.setImage(true);
-					FileOutputStream thumbnail=new FileOutputStream(new File(uploadPath,"s_"+uploadFileName));
-					Thumbnailator.createThumbnail(multipartFile.getInputStream(),thumbnail, 250,360);
-					thumbnail.close();
+					//transferTo 이후에는 임시 파일이 사라지므로 저장된 파일에서 읽는다
+					try(InputStream in=Files.newInputStream(saveFile.toPath());
+							FileOutputStream thumbnail=new FileOutputStream(new File(uploadPath,"s_"+uploadFileName))){
+						Thumbnailator.createThumbnail(in,thumbnail, 250,360);
+					}
 				}
 				//add to List
 				list.add(attachDTO);
 			}catch(Exception e) {
-				e.printStackTrace();
+				log.error("파일 업로드 실패: "+e.getMessage());
 			}//end catch
 		}//end for
 		return new ResponseEntity<>(list,HttpStatus.OK);
 	}
-	
+
 	//업로드한 파일 보여주기
 	@GetMapping("/display")
 	@ResponseBody
 	public ResponseEntity<byte[]> getFile(String fileName){
-		File file=new File("C:\\YKProject\\forD\\upload\\"+fileName);
-		ResponseEntity<byte[]> result=null;
 		try {
+			File file=storage.resolve(fileName).toFile();
+			if(file.isFile()==false) {
+				return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+			}
 			HttpHeaders header=new HttpHeaders();
-			
-			header.add("Content-Type", Files.probeContentType(file.toPath()));
-			result=new ResponseEntity<>(FileCopyUtils.copyToByteArray(file),header,HttpStatus.OK);
-		}catch(IOException e){
-			//TODO Auto-generated catch block
-			e.printStackTrace();
+			String contentType=Files.probeContentType(file.toPath());
+			if(contentType!=null) {
+				header.add("Content-Type", contentType);
+			}
+			return new ResponseEntity<>(FileCopyUtils.copyToByteArray(file),header,HttpStatus.OK);
+		}catch(IOException|RuntimeException e){
+			//업로드 폴더 밖의 경로이거나 읽을 수 없는 파일
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
-		return result;
 	}
-	
+
 	//첨부파일 다운로드
 	@GetMapping(value="/download", produces=MediaType.APPLICATION_OCTET_STREAM_VALUE)
 	@ResponseBody
 	public ResponseEntity<Resource> downloadFile(@RequestHeader("User-Agent") String userAgent, String fileName){
-		Resource resource=new FileSystemResource("C:\\YKProject\\forD\\upload\\"+fileName);
-		
+		Resource resource;
+		try {
+			resource=new FileSystemResource(storage.resolve(fileName));
+		}catch(RuntimeException e) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+
 		if(resource.exists()==false) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
-		
+
 		String resourceName=resource.getFilename();
-		
+
 		//remove UUID
 		String resourceOriginalName=resourceName.substring(resourceName.indexOf("_")+1);
-		
+
 		HttpHeaders headers=new HttpHeaders();
 		try {
 			String downloadName=null;
@@ -176,11 +164,11 @@ public class UploadController {
 			}
 			headers.add("Content-Disposition", "attachment; filename="+downloadName);
 		}catch(UnsupportedEncodingException e) {
-			e.printStackTrace();
+			log.error(e.getMessage());
 		}
 		return new ResponseEntity<Resource>(resource, headers, HttpStatus.OK);
 	}
-	
+
 	//서버에서 첨부파일 삭제
 	@PreAuthorize("isAuthenticated()")
 	@PostMapping("/deleteFile")
@@ -188,21 +176,16 @@ public class UploadController {
 	public ResponseEntity<String> deleteFile(String fileName, String type){
 		File file;
 		try {
-			file=new File("C:\\YKProject\\forD\\upload\\"+URLDecoder.decode(fileName, "UTF-8"));
+			file=storage.resolve(URLDecoder.decode(fileName, "UTF-8")).toFile();
 			file.delete();
 			if(type.equals("image")) {
 				String largeFileName=file.getAbsolutePath().replace("s_", "");
 				file=new File(largeFileName);
 				file.delete();
 			}
-		}catch(UnsupportedEncodingException e) {
-			e.printStackTrace();
+		}catch(UnsupportedEncodingException|RuntimeException e) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
 		return new ResponseEntity<String>("delete",HttpStatus.OK);
 	}
-	
-	
-	
-
 }

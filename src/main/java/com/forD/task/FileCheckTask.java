@@ -2,12 +2,12 @@ package com.forD.task;
 
 import java.io.File;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.forD.config.UploadStorage;
 import com.forD.domain.BoardAttachVO;
 import com.forD.mapper.BoardAttachMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +22,10 @@ import lombok.extern.log4j.Log4j2;
 public class FileCheckTask {
 	@Setter(onMethod_= {@Autowired})
 	private BoardAttachMapper attachMapper;
-	
+
+	@Setter(onMethod_= {@Autowired})
+	private UploadStorage storage;
+
 	private String getFolderYesterDay() {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		Calendar cal=Calendar.getInstance();
@@ -37,20 +40,24 @@ public class FileCheckTask {
 		List<BoardAttachVO> fileList=attachMapper.getOldFiles();
 		
 		//ready for check file in directory with database file list
-		List<Path> fileListPaths=fileList.stream().map(vo->Paths.get("C:\\YKProject\\forD\\upload", vo.getUploadPath(),vo.getUuid()+"_"+vo.getFileName())).collect(Collectors.toList());
+		List<Path> fileListPaths=fileList.stream().map(vo->storage.resolve(vo.getUploadPath(),vo.getUuid()+"_"+vo.getFileName())).collect(Collectors.toList());
 		
 		//image file has thumbnail file
-		fileList.stream().filter(vo->vo.isFileType()==true).map(vo->Paths.get("C:\\YKProject\\forD\\upload",vo.getUploadPath(),"s_"+vo.getUuid()+"_"+vo.getFileName())).forEach(p-> fileListPaths.add(p));
+		fileList.stream().filter(vo->vo.isFileType()==true).map(vo->storage.resolve(vo.getUploadPath(),"s_"+vo.getUuid()+"_"+vo.getFileName())).forEach(p-> fileListPaths.add(p));
 		
 		
 		fileListPaths.forEach(p->log.warn(p));
 		
 		//files in yesterday directory
-		File targetDir = Paths.get("C:\\YKProject\\forD\\upload",getFolderYesterDay()).toFile();
-		
+		File targetDir = storage.resolve(getFolderYesterDay()).toFile();
+
 		File[] removeFiles=targetDir.listFiles(file->fileListPaths.contains(file.toPath())==false);
-		
-		
+
+		//어제 날짜 폴더가 없으면 지울 파일도 없음
+		if(removeFiles==null) {
+			return;
+		}
+
 		for(File file:removeFiles) {
 			file.delete();
 		}

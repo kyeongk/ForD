@@ -26,7 +26,7 @@ public class EpiReviewController {
 	private EpiReviewService service;
 	
 	//회차별 리뷰 리스트(watched 게시판 번호를 입력받아서 처리)
-	@GetMapping(value="/pages/{all_drama_id}/{page}/{userid}", produces= {MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE})
+	@GetMapping(value="/pages/{all_drama_id}/{page}/{userid}", produces=MediaType.APPLICATION_JSON_VALUE)
 	@PreAuthorize("principal.username==#userid")
 	public ResponseEntity<EpiReviewPageDTO> getList(@PathVariable("page") int page, @PathVariable("all_drama_id") Long all_drama_id,@PathVariable("userid") String userid){
 		Criteria cri=new Criteria(page,20);
@@ -89,7 +89,7 @@ public class EpiReviewController {
 	
 	
 	//회차별 리뷰 조회
-	@GetMapping(value="/{id}/{userid}", produces= {MediaType.APPLICATION_XML_VALUE,MediaType.APPLICATION_JSON_VALUE})
+	@GetMapping(value="/{id}/{userid}", produces=MediaType.APPLICATION_JSON_VALUE)
 	@PreAuthorize("principal.username==#userid")
 	public ResponseEntity<EpiReviewVO> detail(@PathVariable("id") Long id,@PathVariable("userid") String userid){
 		return new ResponseEntity<>(service.detail(id),HttpStatus.OK);

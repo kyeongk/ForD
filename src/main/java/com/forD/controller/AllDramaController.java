@@ -2,12 +2,12 @@ package com.forD.controller;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
+import com.forD.config.UploadStorage;
 import com.forD.domain.AllDramaVO;
 import com.forD.domain.BoardAttachVO;
 import com.forD.domain.Criteria;
@@ -36,7 +36,8 @@ import lombok.extern.log4j.Log4j2;
 @AllArgsConstructor
 public class AllDramaController {
 	private AllDramaService service;
-	
+	private UploadStorage storage;
+
 	//드라마 리스트
 	@GetMapping("/list")
 	public void list(Criteria cri, Model model, HttpServletRequest request) {
@@ -197,10 +198,10 @@ public class AllDramaController {
 		}
 		attachList.forEach(attach->{
 			try {
-				Path file=Paths.get("C:\\YKProject\\forD\\upload\\"+attach.getUploadPath()+"\\"+attach.getUuid()+"_"+attach.getFileName());
+				Path file=storage.resolve(attach.getUploadPath(),attach.getUuid()+"_"+attach.getFileName());
 				Files.deleteIfExists(file);
 				if(Files.probeContentType(file).startsWith("image")) {
-					Path thumbnail=Paths.get("C:\\YKProject\\forD\\upload\\"+attach.getUploadPath()+"\\s_"+attach.getUuid()+"_"+attach.getFileName());
+					Path thumbnail=storage.resolve(attach.getUploadPath(),"s_"+attach.getUuid()+"_"+attach.getFileName());
 					Files.delete(thumbnail);
 				}
 			}catch(Exception e) {

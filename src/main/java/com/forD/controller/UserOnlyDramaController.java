@@ -2,7 +2,7 @@ package com.forD.controller;
 
 import java.security.Principal;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.forD.domain.Criteria;
 import com.forD.domain.PageDTO;
