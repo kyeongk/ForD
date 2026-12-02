@@ -153,6 +153,7 @@ public class AllDramaController {
 	
 	//여러데이터 한번에 삭제(지금 안됨)
 	@PostMapping("/removeAll")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public String removeAll(HttpServletRequest request, @ModelAttribute("cri") Criteria cri, RedirectAttributes rttr) {
 		/*@RequestParam(value="dramaArr[]") Long[] dramaArr,*/
 		String[] ajaxMsg=request.getParameterValues("dramaArr");
@@ -170,6 +171,7 @@ public class AllDramaController {
 	
 	//관리자용 드라마 리스트
 	@GetMapping("/record/listForAdmin")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public void listForAdmin(Criteria cri, Model model) {
 		if(cri.getDayOfWeek() != null) {
 			//요일값 받아서 한 문자열로 만들었음

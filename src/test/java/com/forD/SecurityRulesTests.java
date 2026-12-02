@@ -36,6 +36,19 @@ class SecurityRulesTests {
 	}
 
 	@Test
+	void dramaAdminActionsNeedAdminRole() throws Exception {
+		//URL 규칙에 없어도 컨트롤러에서 막혀야 하는 관리자 기능
+		mvc.perform(post("/record/removeAll").with(csrf()).param("dramaArr", "1"))
+				.andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(post("/record/removeAll").with(user("user1").roles("USER")).with(csrf()).param("dramaArr", "1"))
+				.andExpect(redirectedUrl("/accessError"));
+		for (String path : new String[] { "/record/listForAdmin", "/record/record/listForAdmin" }) {
+			mvc.perform(get(path).with(user("user1").roles("USER")))
+					.andExpect(result -> org.junit.jupiter.api.Assertions.assertNotEquals(200, result.getResponse().getStatus(), path));
+		}
+	}
+
+	@Test
 	void adminCanOpenAdminPages() throws Exception {
 		mvc.perform(get("/record/register").with(user("admin1").roles("ADMIN"))).andExpect(status().isOk());
 	}
@@ -51,5 +64,8 @@ class SecurityRulesTests {
 				.andExpect(status().isNotFound());
 		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
 				.param("fileName", "..\\..\\x.txt").param("type", "file")).andExpect(status().isNotFound());
+		//"s_" 를 지우면 "../" 가 되는 경로로 원본 삭제 로직을 속이는 시도
+		mvc.perform(post("/deleteFile").with(user("user1").roles("USER")).with(csrf())
+				.param("fileName", ".s_./.s_./x.txt").param("type", "image")).andExpect(status().isNotFound());
 	}
 }

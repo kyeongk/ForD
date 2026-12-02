@@ -8,6 +8,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -174,16 +175,24 @@ public class UploadController {
 	@PostMapping("/deleteFile")
 	@ResponseBody
 	public ResponseEntity<String> deleteFile(String fileName, String type){
-		File file;
 		try {
-			file=storage.resolve(URLDecoder.decode(fileName, "UTF-8")).toFile();
-			file.delete();
-			if(type.equals("image")) {
-				String largeFileName=file.getAbsolutePath().replace("s_", "");
-				file=new File(largeFileName);
-				file.delete();
+			Path target=storage.resolve(URLDecoder.decode(fileName, "UTF-8"));
+			if("image".equals(type)) {
+				//썸네일(s_파일명)과 같은 폴더의 원본을 함께 삭제. 경로 전체가 아니라 파일명에서만 s_ 를 뗀다
+				String name=target.getFileName().toString();
+				if(name.startsWith("s_")==false) {
+					return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+				}
+				Path original=target.resolveSibling(name.substring(2));
+				if(original.startsWith(storage.getRoot())==false) {
+					return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+				}
+				Files.deleteIfExists(target);
+				Files.deleteIfExists(original);
+			}else {
+				Files.deleteIfExists(target);
 			}
-		}catch(UnsupportedEncodingException|RuntimeException e) {
+		}catch(IOException|RuntimeException e) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
 		return new ResponseEntity<String>("delete",HttpStatus.OK);
