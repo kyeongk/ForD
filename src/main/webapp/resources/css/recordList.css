@@ -1405,3 +1405,110 @@ div#page-wrapper{
 	margin-bottom:60px;
 	min-height: 930px;
 }
+
+/* 나의 편성표 */
+.scheduleWeek{
+	display: flex;
+	gap: 8px;
+	align-items: stretch;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.scheduleDay{
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 220px;
+	padding: 0 6px 10px;
+	border: 1px solid #eee;
+	border-radius: 6px;
+	background-color: #fff;
+}
+.scheduleDay.scheduleToday{
+	border-color: #c184ff;
+	box-shadow: 0 0 6px rgba(193, 132, 255, .45);
+}
+.scheduleDayName{
+	margin: 0 -6px 10px;
+	padding: 8px 0;
+	text-align: center;
+	font-size: 16px;
+	font-weight: 700;
+	color: #555;
+	background-color: #f7f7f7;
+	border-radius: 6px 6px 0 0;
+}
+.scheduleToday .scheduleDayName{
+	color: #fff;
+	background-color: #c184ff;
+}
+.scheduleTodayMark{
+	margin-left: 4px;
+	font-size: 11px;
+	font-weight: 400;
+}
+.scheduleNone{
+	margin-top: 60px;
+	text-align: center;
+	color: #d2d2d2;
+}
+.scheduleItem{
+	display: block;
+	margin-bottom: 12px;
+	text-align: center;
+	color: #333;
+}
+.scheduleItem:hover, .scheduleItem:focus{
+	color: #c184ff;
+	text-decoration: none;
+}
+.scheduleItem img{
+	display: block;
+	width: 100%;
+	max-width: 130px;
+	margin: 0 auto 4px;
+	border-radius: 4px;
+}
+.scheduleTitle{
+	display: block;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.3;
+	word-break: keep-all;
+}
+.scheduleInfo{
+	display: block;
+	font-size: 11px;
+	color: #999;
+}
+.scheduleAnytimeTitle{
+	margin-top: 35px;
+	font-family: 'Noto Sans KR', sans-serif;
+	font-size: 18px;
+}
+.scheduleAnytime{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.scheduleAnytime .scheduleItem{
+	width: 130px;
+}
+.scheduleEmpty{
+	margin-top: 150px;
+	text-align: center;
+	font-size: 20px;
+	line-height: 1.8;
+	font-family: 'Noto Sans KR', sans-serif;
+	color: #777;
+}
+@media (max-width: 767px){
+	.scheduleWeek{
+		flex-direction: column;
+	}
+	.scheduleDay{
+		min-height: 0;
+	}
+	.scheduleNone{
+		margin: 5px 0;
+	}
+}

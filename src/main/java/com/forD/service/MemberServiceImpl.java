@@ -91,39 +91,7 @@ public class MemberServiceImpl implements MemberService{
 		return mapper.removeByUser(member)==1;
 	}
 	
-	//회원수정(한개의 값)
-	/*@Transactional
-	@Override
-	public boolean modify(AuthVO auth) {
-		log.info("수정좀돼라"+auth);
-		boolean modifyResult=authMapper.updateMember(auth)==1;
-		auth.getAuthlist().forEach(action->{
-			action.setUserid(auth.getUserid());
-			action.setAuth(auth.getAuth());
-			authMapper.updateMember(action);
-		});
-		log.info("수정좀돼라2"+auth);
-		return modifyResult;
-	}*/
-	
-	//회원수정(여러개의 값)
-		/*@Transactional
-		@Override
-		public void modify(ArrayList<AuthVO> useridList) {
-			log.info("수정좀돼라"+useridList);
-			for(AuthVO auth:useridList) {
-				authMapper.updateMember(useridList);
-			}
-			
-			auth.getAuthlist().forEach(action->{
-				action.setUserid(auth.getUserid());
-				action.setAuth(auth.getAuth());
-				authMapper.updateMember(action);
-			});
-			log.info("수정좀돼라2"+useridList);
-			
-		}*/
-	
+	//회원등급 수정
 	@Transactional
 	@Override
 	public void modify(String auth,String userid) {
@@ -140,13 +108,6 @@ public class MemberServiceImpl implements MemberService{
 		
 	}
 	
-	//회원삭제(한건)
-	/*@Transactional
-	@Override
-	public boolean remove(String userid) {
-		log.info("remove......."+userid);
-		return mapper.delete(userid)==1;
-	}*/
 	//회원삭제
 	@Transactional
 	@Override

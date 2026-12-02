@@ -24,7 +24,6 @@ public interface AllDramaMapper {
 	public List<AllDramaVO> getOnAirList(String dayOfWeek);
 	public List<AllDramaVO> getExpectedList();
 	public List<AllDramaVO> getWatchingList(String userid);
-	public List<AllDramaVO> getWatchingList();
 	
 	public int modifyAvgScore(Long id);
 	//public int modifyAvgScore(@Param("score") double score, @Param("watchedTotalCount") int watchedTotalCount,@Param("id") Long id );

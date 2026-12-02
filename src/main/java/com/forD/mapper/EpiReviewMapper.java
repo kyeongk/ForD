@@ -12,13 +12,12 @@ public interface EpiReviewMapper {
 	public int insert(EpiReviewVO epiReview);
 	public int modifyScore(EpiReviewVO epiReview);
 	public int modify(EpiReviewVO epiReview);
-	public EpiReviewVO detail(Long id);
-	public int remove(Long id);
+	public EpiReviewVO detail(@Param("id") Long id, @Param("userid") String userid);
+	public int remove(@Param("id") Long id, @Param("userid") String userid);
 	public int modifyViewState(EpiReviewVO epiReview);
 	public int modifyViewStateAll(EpiReviewVO epiReview);
 	public int removeAll(@Param("all_drama_id") Long all_drama_id, @Param("userid") String userid);
 	
-	public int update(EpiReviewVO epireview);
 	
 
 }

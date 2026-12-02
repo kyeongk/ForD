@@ -42,9 +42,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</choose>
 </sql>
 <select id='getList' resultType="com.forD.domain.WatchedDramaVO" resultMap="watchedMap">
-	select * from(select @rownum:=@rownum+1 as rn, a.title, posterUrl, w.* from (select @rownum:=0) as tmp, all_drama_tbl a, watched_drama_tbl w where 
+	select a.title, posterUrl, w.* from all_drama_tbl a, watched_drama_tbl w where
 	 <include refid="titleSearch"></include><![CDATA[ all_drama_id=a.id and w.id>0 and userid=#{userid} order by ]]>
-	 <include refid="arrange"></include><![CDATA[) boardList where rn>(#{pageNum}-1)*#{amount} and rn<=#{pageNum}*#{amount}]]>
+	 <include refid="arrange"></include> limit #{skipCount}, #{amount}
 </select>
 
 <!-- 전체 드라마 개수 가져오기 -->
@@ -58,11 +58,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 </insert>
 
 <insert id="insertSelectKey">
-	<selectKey keyProperty="id" order="BEFORE" resultType="long">
-		select max(id)+1 from watched_drama_tbl
-	</selectKey>
-	insert into watched_drama_tbl(id, all_drama_id, avgScore,userid ) 
-	values(#{id}, #{all_drama_id},#{avgScore},#{userid})
+	insert into watched_drama_tbl(all_drama_id, avgScore,userid )
+	values(#{all_drama_id},#{avgScore},#{userid})
 </insert>
 
 <!-- 이미 들어있는 값인지 확인 -->
@@ -92,8 +89,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	watchedEndDate=#{watchedEndDate},
 	avgScore=#{avgScore},
 	totalReview=#{totalReview},
-	modifyDate=sysdate() 
-	where id=#{id}
+	modifyDate=sysdate()
+	where id=#{id} and userid=#{userid}
 </update>
 
 <!-- 테이블에 들어있는 드라마인지 확인 -->
