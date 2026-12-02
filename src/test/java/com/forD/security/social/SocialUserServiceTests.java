@@ -61,6 +61,7 @@ class SocialUserServiceTests {
 	private MemberMapper memberMapper;
 	private MemberAuthMapper authMapper;
 	private FakeLinkSession linkSession;
+	private com.forD.mail.MailService mailService;
 	private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(4);
 
 	@BeforeEach
@@ -68,6 +69,7 @@ class SocialUserServiceTests {
 		memberMapper = mock(MemberMapper.class);
 		authMapper = mock(MemberAuthMapper.class);
 		linkSession = new FakeLinkSession();
+		mailService = mock(com.forD.mail.MailService.class);
 		when(memberMapper.findByEmail(anyString())).thenReturn(List.of());
 		when(memberMapper.findSocialProviders(anyString())).thenReturn(List.of());
 	}
@@ -80,7 +82,7 @@ class SocialUserServiceTests {
 	//제공자가 attributes 를 내려준 것처럼 동작하는 서비스
 	private SocialUserService serviceReturning(Map<String, Object> attributes, String nameKey) {
 		OAuth2User fromProvider = new DefaultOAuth2User(List.of(new SimpleGrantedAuthority("OAUTH2_USER")), attributes, nameKey);
-		return new SocialUserService(request -> fromProvider, memberMapper, authMapper, passwordEncoder, linkSession);
+		return new SocialUserService(request -> fromProvider, memberMapper, authMapper, passwordEncoder, linkSession, mailService);
 	}
 
 	private Map<String, Object> google(String sub, String email, boolean verified) {
@@ -236,22 +238,108 @@ class SocialUserServiceTests {
 	}
 
 	@Test
-	void sameEmailOfASocialOnlyMemberCannotBeConfirmedByPassword() {
-		//카카오로 가입한(비밀번호 없는) 회원과 이메일이 같은 구글 계정
-		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(member("kakao_9", "kakao")));
-		SocialUserService service = serviceReturning(google("111", "me@gmail.com", true), "sub");
+	void unverifiedAccountsDoNotReserveAnEmail() {
+		//인증되지 않은 계정뿐이고 비밀번호로 확인할 대상도 정할 수 없으면(소셜로만 가입한 계정, 또는 여러 계정)
+		//확인된 이메일의 주인을 막지 않고 새 회원으로 가입시킨다
+		when(memberMapper.read("google_111")).thenReturn(member("google_111", "google"));
 
-		assertEquals(SocialUserService.EMAIL_EXISTS, failureCode(service, "google"));
+		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(member("kakao_9", "kakao")));
+		serviceReturning(google("111", "me@gmail.com", true), "sub").loadUser(request("google"));
+
+		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(member("drama01", null), member("drama02", null)));
+		serviceReturning(google("111", "me@gmail.com", true), "sub").loadUser(request("google"));
+
+		verify(memberMapper, times(2)).signUpSocial(any());
+		verify(memberMapper, never()).linkSocial("kakao_9", "google", "111");
+		verify(memberMapper, never()).linkSocial("drama01", "google", "111");
 		assertNull(linkSession.pending);
 	}
 
 	@Test
-	void emailSharedByTwoMembersIsNotGuessed() {
-		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(member("drama01", null), member("drama02", null)));
-		SocialUserService service = serviceReturning(google("111", "me@gmail.com", true), "sub");
+	void emailVerifiedOnBothSidesIsLinkedRightAway() {
+		//우리 쪽에서도 인증번호로 확인한 이메일이고, 제공자도 확인해 준 이메일이면 비밀번호 없이 바로 연결한다
+		MemberVO verifiedMember = member("drama01", null);
+		verifiedMember.setEmailVerified(true);
+		verifiedMember.setUserEmail("me@gmail.com");
+		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(verifiedMember));
+		when(memberMapper.read("drama01")).thenReturn(verifiedMember);
 
-		assertEquals(SocialUserService.EMAIL_EXISTS, failureCode(service, "google"));
+		CustomUser user = (CustomUser) serviceReturning(google("111", "me@gmail.com", true), "sub").loadUser(request("google"));
+
+		assertEquals("drama01", user.getUsername());
+		verify(memberMapper).linkSocial("drama01", "google", "111");
+		verify(memberMapper, never()).signUpSocial(any());
 		assertNull(linkSession.pending);
+		//연결됐다는 알림을 회원 이메일로 보낸다
+		verify(mailService).sendSocialLinkedNotice("me@gmail.com", "drama01", "Google");
+	}
+
+	@Test
+	void verifiedMemberIsPickedEvenWhenAnUnverifiedAccountSharesTheEmail() {
+		MemberVO squatter = member("squatter", null);
+		MemberVO owner = member("owner01", null);
+		owner.setEmailVerified(true);
+		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(squatter, owner));
+		when(memberMapper.read("owner01")).thenReturn(owner);
+
+		CustomUser user = (CustomUser) serviceReturning(google("111", "me@gmail.com", true), "sub").loadUser(request("google"));
+
+		assertEquals("owner01", user.getUsername());
+		verify(memberMapper).linkSocial("owner01", "google", "111");
+	}
+
+	@Test
+	void providerUnverifiedEmailIsNotLinkedEvenToAVerifiedMember() {
+		MemberVO verifiedMember = member("drama01", null);
+		verifiedMember.setEmailVerified(true);
+		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(verifiedMember));
+
+		assertEquals(SocialUserService.EMAIL_EXISTS,
+				failureCode(serviceReturning(google("111", "me@gmail.com", false), "sub"), "google"));
+		verify(memberMapper, never()).linkSocial(any(), any(), any());
+	}
+
+	@Test
+	void verifiedMemberWithAnotherAccountOfTheSameProviderIsNotLinked() {
+		MemberVO verifiedMember = member("drama01", null);
+		verifiedMember.setEmailVerified(true);
+		when(memberMapper.findByEmail("me@gmail.com")).thenReturn(List.of(verifiedMember));
+		when(memberMapper.findSocialProviders("drama01")).thenReturn(List.of("google"));
+
+		assertEquals(SocialUserService.EMAIL_EXISTS,
+				failureCode(serviceReturning(google("111", "me@gmail.com", true), "sub"), "google"));
+		verify(memberMapper, never()).linkSocial(any(), any(), any());
+	}
+
+	@Test
+	void socialSignUpRecordsWhetherTheProviderVerifiedTheEmail() {
+		when(memberMapper.read(anyString())).thenAnswer(call -> member(call.getArgument(0), "google"));
+
+		serviceReturning(google("1", "a@gmail.com", true), "sub").loadUser(request("google"));
+		serviceReturning(google("2", "b@gmail.com", false), "sub").loadUser(request("google"));
+
+		ArgumentCaptor<MemberVO> saved = ArgumentCaptor.forClass(MemberVO.class);
+		verify(memberMapper, times(2)).signUpSocial(saved.capture());
+		assertTrue(saved.getAllValues().get(0).isEmailVerified());
+		assertEquals(false, saved.getAllValues().get(1).isEmailVerified());
+	}
+
+	@Test
+	void waitingAccountCanStartAsANewMemberInstead() {
+		//"기존 계정은 내 것이 아니다"를 고른 경우
+		when(memberMapper.read("google_111")).thenReturn(member("google_111", "google"));
+		PendingSocialLink pending = PendingSocialLink.of("google", "111", "squatter", "길동", "me@gmail.com");
+
+		MemberVO created = serviceReturning(google("0", null, false), "sub").signUpFromPending(pending);
+
+		assertEquals("google_111", created.getUserid());
+		ArgumentCaptor<MemberVO> saved = ArgumentCaptor.forClass(MemberVO.class);
+		verify(memberMapper).signUpSocial(saved.capture());
+		assertEquals("길동", saved.getValue().getUname());
+		assertEquals("me@gmail.com", saved.getValue().getUserEmail());
+		assertTrue(saved.getValue().isEmailVerified());
+		verify(memberMapper).linkSocial("google_111", "google", "111");
+		verify(memberMapper, never()).linkSocial("squatter", "google", "111");
 	}
 
 	// ---------- 마이페이지에서 연결 ----------
@@ -336,16 +424,16 @@ class SocialUserServiceTests {
 
 	@Test
 	void displayNameFallsBackAndIsCutToColumnLength() {
-		assertEquals("Google 사용자", SocialUserService.displayName(SocialProfile.of("google", Map.of("sub", "1"))));
-		assertEquals("카카오 사용자", SocialUserService.displayName(SocialProfile.of("kakao", Map.of("id", 1))));
+		assertEquals("Google 사용자", SocialUserService.displayName("google", null));
+		assertEquals("카카오 사용자", SocialUserService.displayName("kakao", " "));
 
 		String longName = "가나다라마바사아자차카타파하가나다라마바사아자차";
-		String cut = SocialUserService.displayName(SocialProfile.of("google", Map.of("sub", "1", "name", longName)));
+		String cut = SocialUserService.displayName("google", longName);
 		assertEquals(20, cut.codePointCount(0, cut.length()));
 
 		//이모지(문자 2개로 표현되는 글자)가 경계에서 반으로 잘리지 않는다
 		String emojiName = "😀".repeat(25);
-		String cutEmoji = SocialUserService.displayName(SocialProfile.of("google", Map.of("sub", "1", "name", emojiName)));
+		String cutEmoji = SocialUserService.displayName("google", emojiName);
 		assertEquals("😀".repeat(20), cutEmoji);
 	}
 }

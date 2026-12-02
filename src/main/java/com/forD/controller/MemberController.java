@@ -4,11 +4,13 @@ import java.security.Principal;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import com.forD.domain.AuthVO;
 import com.forD.domain.Criteria;
 import com.forD.domain.MemberVO;
 import com.forD.domain.PageDTO;
+import com.forD.mail.MailService;
 import com.forD.security.social.SocialAccountService;
 import com.forD.service.MemberService;
 import com.forD.service.SignUpValidator;
@@ -37,6 +39,7 @@ public class MemberController {
 	@Autowired
 	private PasswordEncoder pwdEncoder;
 	private SocialAccountService socialAccounts;
+	private MailService mailService;
 	//회원가입창으로 이동
 	@GetMapping("/signUp")
 	public void signUp() {
@@ -45,7 +48,7 @@ public class MemberController {
 	
 	//회원가입처리
 	@PostMapping("/signUp")
-	public String signUp(MemberVO member, RedirectAttributes rttr, Model model) {
+	public String signUp(MemberVO member, RedirectAttributes rttr, Model model, HttpSession session) {
 		//화면의 입력 검사를 거치지 않은 요청도 서버에서 같은 규칙으로 걸러낸다
 		String invalid=SignUpValidator.validate(member);
 		if(invalid!=null) {
@@ -56,7 +59,17 @@ public class MemberController {
 			model.addAttribute("result", "아이디와 이메일 중복확인을 해주세요");
 			return "member/signUp";
 		}
+		//메일 발송이 켜져 있으면, 이 세션에서 인증번호 확인을 마친 이메일로만 가입할 수 있다
+		boolean verified=member.getUserEmail().equals(session.getAttribute(EmailController.VERIFIED_SIGNUP_EMAIL));
+		if(mailService.isEnabled()&&!verified) {
+			model.addAttribute("result", "이메일 인증을 완료해주세요.");
+			return "member/signUp";
+		}
+		//요청에 섞여 들어온 값은 쓰지 않고 서버에서 정한다
+		member.setEmailVerified(mailService.isEnabled()&&verified);
+		member.setProvider(null);
 		service.signUp(member);
+		session.removeAttribute(EmailController.VERIFIED_SIGNUP_EMAIL);
 		rttr.addFlashAttribute("result", member.getUserid());
 		return "redirect:/customLogin";
 	}

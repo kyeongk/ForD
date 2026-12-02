@@ -64,6 +64,23 @@
 	                   				<p class="help-block" id='emailcheck'></p>
                    				</td>
                    				<td><button class="btn myInfoBtn" value='Y' id='emailDupliBtn'>중복확인</button></td>
+                   			<%-- 이메일 인증 상태: 메일 발송이 켜져 있고 본인 화면일 때만 보인다 --%>
+                   			<c:if test="${mailEnabled and ownInfo }">
+                   			</tr>
+                   			<tr>
+                   				<td>이메일 인증</td>
+                   				<c:if test="${member.emailVerified }">
+                   				<td><span class='emailVerifiedText'><i class="fas fa-check-circle"></i> 인증 완료</span></td>
+                   				<td></td>
+                   				</c:if>
+                   				<c:if test="${!member.emailVerified }">
+                   				<td>
+                   					<input class="form-control joinInput" type='text' id='emailCodeInput' placeholder="인증번호 6자리" maxlength="6" autocomplete="off">
+                   					<p class="help-block" id='emailcodecheck'>아직 인증되지 않은 이메일입니다.</p>
+                   				</td>
+                   				<td><button class="btn myInfoBtn" id='emailCodeSendBtn'>인증번호 받기</button> <button class="btn myInfoBtn" id='emailCodeCheckBtn'>확인</button></td>
+                   				</c:if>
+                   			</c:if>
                    			</tr>
                    			</c:if>
                    			<tr>
@@ -126,6 +143,35 @@ $(document).ready(function(e){
 	var formObj=$(".myInfoForm");
 	var originalUserEmail='<c:out value="${member.userEmail }"/>';
 	var modifyResult='<c:out value="${modifyResult }"/>';
+	//내 이메일 인증: 저장된 이메일로 인증번호를 받고 확인한다(이메일을 바꿨다면 먼저 회원 수정을 해야 한다)
+	$("#emailCodeSendBtn").on("click",function(e){
+		e.preventDefault();
+		$.post("/member/email/sendMine",function(result){
+			if(result=="sent"){
+				$("#emailcodecheck").html("저장된 이메일로 인증번호를 보냈습니다. 10분 안에 입력해주세요.");
+				$("#emailCodeInput").focus();
+			}else if(result=="wait"){
+				$("#emailcodecheck").html("방금 보냈습니다. 1분 뒤에 다시 받을 수 있습니다.");
+			}else if(result=="limit"){
+				$("#emailcodecheck").html("요청이 너무 많습니다. 잠시 후 다시 시도해주세요.");
+			}else{
+				$("#emailcodecheck").html("메일을 보내지 못했습니다.");
+			}
+		});
+	});
+	$("#emailCodeCheckBtn").on("click",function(e){
+		e.preventDefault();
+		$.post("/member/email/checkMine",{code:$("#emailCodeInput").val()},function(result){
+			if(result=="ok"){
+				alert("이메일 인증이 완료되었습니다.");
+				self.location="/member/myInfo";
+			}else if(result=="wrong"){
+				$("#emailcodecheck").html("인증번호가 일치하지 않습니다.");
+			}else{
+				$("#emailcodecheck").html("인증번호가 만료되었거나 여러 번 틀렸습니다. 다시 받아주세요.");
+			}
+		});
+	});
 	//소셜 계정 연결/해제 결과 안내
 	var socialMessage='<c:out value="${socialMessage }"/>';
 	if(socialMessage.length>0){

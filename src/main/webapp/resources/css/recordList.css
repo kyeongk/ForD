@@ -1458,6 +1458,28 @@ div#page-wrapper{
 	background-color: #f5dc00;
 }
 
+/* 이메일 인증, 비밀번호 찾기 */
+.emailVerifiedText{
+	display: inline-block;
+	padding-top: 7px;
+	color: #c184ff;
+	font-weight: 700;
+}
+.findPw{
+	display: block;
+	margin-top: 12px;
+	text-align: center;
+	font-size: 13px;
+	color: #999;
+}
+.socialLinkNewForm{
+	margin: 0;
+}
+.socialLinkNewBtn{
+	padding: 0;
+	font-size: 12px;
+	vertical-align: baseline;
+}
 /* 계정 연결(비밀번호 확인) 화면 */
 .socialLinkGuide{
 	margin-bottom: 18px;

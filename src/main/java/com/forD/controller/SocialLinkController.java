@@ -12,6 +12,7 @@ import com.forD.security.social.SocialAccountService.LinkResult;
 import com.forD.security.social.SocialAccountService.UnlinkResult;
 import com.forD.security.social.SocialLinkSession;
 import com.forD.security.social.SocialProfile;
+import com.forD.security.social.SocialUserService;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -39,6 +40,7 @@ public class SocialLinkController {
 	private SocialAccountService socialAccounts;
 	private MemberMapper memberMapper;
 	private SocialProviders providers;
+	private SocialUserService socialUsers;
 
 	//-------- (1) 비밀번호 확인 후 연결 --------
 
@@ -81,6 +83,19 @@ public class SocialLinkController {
 		model.addAttribute("maskedUserid", mask(pending.userid()));
 		model.addAttribute("error", "비밀번호가 일치하지 않습니다.");
 		return "socialLink";
+	}
+
+	//"기존 계정은 내 것이 아니다": 연결하지 않고, 기다리던 소셜 계정으로 새 회원을 만들어 로그인한다.
+	//누군가 내 이메일로 먼저 가입해 둔(인증되지 않은) 계정 때문에 소셜 가입이 막히지 않게 하는 길이다.
+	@PostMapping("/social/link/new")
+	public String startAsNewMember(HttpServletRequest request, HttpServletResponse response) {
+		PendingSocialLink pending=linkSession.getPending();
+		if(pending==null) {
+			return "redirect:/customLogin";
+		}
+		linkSession.clearPending();
+		login(socialUsers.signUpFromPending(pending), request, response);
+		return "redirect:/";
 	}
 
 	//비밀번호 확인까지 끝난 회원을 로그인 상태로 만든다(로그인 폼을 다시 거치지 않도록)

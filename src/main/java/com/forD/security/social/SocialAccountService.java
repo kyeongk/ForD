@@ -3,6 +3,7 @@ package com.forD.security.social;
 import java.util.List;
 
 import com.forD.domain.MemberVO;
+import com.forD.mail.MailService;
 import com.forD.mapper.MemberMapper;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,6 +21,7 @@ public class SocialAccountService {
 
 	private MemberMapper memberMapper;
 	private PasswordEncoder passwordEncoder;
+	private MailService mailService;
 
 	//회원에 연결된 서비스 목록 (google, kakao)
 	public List<String> linkedProviders(String userid) {
@@ -45,6 +47,9 @@ public class SocialAccountService {
 			return LinkResult.CANNOT_LINK;
 		}
 		memberMapper.linkSocial(member.getUserid(), pending.provider(), pending.providerId());
+		//제공자가 확인해 준 이메일의 주인이 이 계정의 비밀번호도 알고 있으므로, 이 회원의 이메일도 인증된 것으로 본다
+		memberMapper.markEmailVerified(member.getUserid());
+		mailService.sendSocialLinkedNotice(member.getUserEmail(), member.getUserid(), SocialProfile.label(pending.provider()));
 		return LinkResult.LINKED;
 	}
 

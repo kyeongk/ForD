@@ -65,7 +65,9 @@ public class SecurityConfig {
 						"/uploadAjaxAction", "/deleteFile").hasRole("ADMIN")
 				//로그인 없이 볼 수 있는 화면과 그 화면이 쓰는 요청만 공개
 				.requestMatchers("/", "/resources/**", "/favicon.ico", "/accessError", "/customLogout",
-						"/member/signUp", "/member/idDupliChk", "/member/emailDupliChk", "/social/link",
+						"/member/signUp", "/member/idDupliChk", "/member/emailDupliChk", "/social/link", "/social/link/new",
+						"/member/email/send", "/member/email/check",
+						"/member/findPw", "/member/findPw/send", "/member/findPw/reset",
 						"/record/list", "/record/search", "/record/get",
 						"/notice", "/FAQ", "/display").permitAll()
 				//그 외에는 전부 로그인 필요 (새 URL을 추가하면 기본적으로 막힘)

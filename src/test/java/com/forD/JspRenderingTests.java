@@ -48,7 +48,7 @@ class JspRenderingTests {
 	static class PendingLinkController {
 		@GetMapping("/resources/test-only/pending-link")
 		String pending(HttpSession session) {
-			session.setAttribute("ford.social.pendingLink", PendingSocialLink.of("google", "111", "drama01"));
+			session.setAttribute("ford.social.pendingLink", PendingSocialLink.of("google", "111", "drama01", "길동", "me@gmail.com"));
 			return "redirect:/social/link";
 		}
 	}

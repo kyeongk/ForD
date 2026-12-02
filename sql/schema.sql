@@ -79,7 +79,19 @@ create table member_tbl(
     updateDate datetime,
     enabled char(1) default '1',
     -- 가입 경로. 소셜 로그인으로 가입해 비밀번호가 없는 회원만 값이 있다 (google/kakao). 일반 가입은 null
-    provider varchar(20)
+    provider varchar(20),
+    -- 이메일이 본인 것으로 확인됐는지 (인증번호 확인, 또는 소셜 제공자가 확인해 준 이메일)
+    emailVerified tinyint(1) default 0 NOT NULL
+);
+-- 이메일로 보낸 인증번호. 이메일과 용도(가입/본인확인/비밀번호 재설정)마다 가장 최근 것 하나만 둔다
+create table email_code_tbl(
+	email varchar(100) NOT NULL,
+    purpose varchar(20) NOT NULL,       -- signup / verify / reset
+    codeHash varchar(100) NOT NULL,     -- 인증번호는 그대로 저장하지 않고 해시로 둔다
+    expiresAt datetime NOT NULL,
+    failures int default 0 NOT NULL,    -- 틀린 횟수
+    sentAt datetime NOT NULL,
+    primary key (email, purpose)
 );
 -- 회원에 연결된 소셜 계정. 한 회원이 Google 과 카카오를 모두 연결할 수 있다
 create table member_social_tbl(

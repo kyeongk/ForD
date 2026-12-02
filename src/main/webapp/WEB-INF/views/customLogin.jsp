@@ -32,6 +32,7 @@
                         <a href="#" class="btn btn-lg btn-block loginSubmitBtn">로그인(Login)</a>
                     </fieldset>
                 </form>
+                <c:if test="${mailEnabled }"><a class='findPw' href='/member/findPw'>비밀번호 찾기</a></c:if>
                 <%@include file="includes/socialLogin.jsp" %>
                 
             </div>

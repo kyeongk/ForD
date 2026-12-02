@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forD.mapper.EmailCodeMapper">
+	<select id="find" resultType="com.forD.domain.EmailCodeVO">
+		select * from email_code_tbl where email=#{email} and purpose=#{purpose}
+	</select>
+
+	<!-- 이메일 + 용도가 기본 키라서, 다시 보내면 같은 줄을 새 인증번호로 바꾼다 -->
+	<insert id="save">
+		insert into email_code_tbl (email, purpose, codeHash, expiresAt, failures, sentAt)
+		values (#{email}, #{purpose}, #{codeHash}, #{expiresAt}, 0, #{sentAt})
+		on duplicate key update codeHash=#{codeHash}, expiresAt=#{expiresAt}, failures=0, sentAt=#{sentAt}
+	</insert>
+
+	<update id="addFailure">
+		update email_code_tbl set failures=failures+1 where email=#{email} and purpose=#{purpose}
+	</update>
+
+	<delete id="remove">
+		delete from email_code_tbl where email=#{email} and purpose=#{purpose}
+	</delete>
+</mapper>

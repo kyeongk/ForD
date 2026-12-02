@@ -20,3 +20,16 @@ create table member_social_tbl(
 );
 alter table member_social_tbl add constraint fk_m_member_social_tbl
 foreign key (userid) references member_tbl(userid) on delete cascade on update cascade;
+
+-- 3) 이메일 인증
+--    기존 회원은 모두 "미인증"으로 시작하고, 마이페이지에서 인증할 수 있다
+alter table member_tbl add emailVerified tinyint(1) default 0 NOT NULL;
+create table email_code_tbl(
+	email varchar(100) NOT NULL,
+    purpose varchar(20) NOT NULL,
+    codeHash varchar(100) NOT NULL,
+    expiresAt datetime NOT NULL,
+    failures int default 0 NOT NULL,
+    sentAt datetime NOT NULL,
+    primary key (email, purpose)
+);

@@ -16,6 +16,8 @@ public interface MemberMapper {
 	public void linkSocial(@Param("userid") String userid, @Param("provider") String provider, @Param("providerId") String providerId);
 	public int unlinkSocial(@Param("userid") String userid, @Param("provider") String provider);
 	public List<String> findSocialProviders(String userid);
+	//이메일 인증 완료 표시
+	public int markEmailVerified(String userid);
 	public List<MemberVO> getMemberList(Criteria cri);
 	public int getTotalMember(Criteria cri);
 	public int remove(String userid);

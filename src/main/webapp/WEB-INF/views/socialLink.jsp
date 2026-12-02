@@ -25,9 +25,17 @@
                     </fieldset>
                 </form>
                 <p class='socialLinkGuide socialLinkSub'>
-                	한 번 연결하면 다음부터는 <c:out value="${providerLabel }"/> 버튼만으로 로그인할 수 있습니다.<br>
-                	<a href="/customLogin">연결하지 않고 돌아가기</a>
+                	한 번 연결하면 다음부터는 <c:out value="${providerLabel }"/> 버튼만으로 로그인할 수 있습니다.
                 </p>
+                <%-- 기존 계정이 내 것이 아닌 경우(누군가 내 이메일로 가입해 둔 경우 등) --%>
+                <form action="/social/link/new" method='post' class='socialLinkNewForm'>
+                	<input type="hidden" name="${_csrf.parameterName }" value="${_csrf.token }">
+                	<p class='socialLinkGuide socialLinkSub'>
+                		위 계정을 만든 적이 없나요?
+                		<button type="submit" class="btn btn-link socialLinkNewBtn">연결하지 않고 새 계정으로 시작</button>
+                	</p>
+                </form>
+                <p class='socialLinkGuide socialLinkSub'><a href="/customLogin">로그인 화면으로 돌아가기</a></p>
             </div>
         </div>
     </div>

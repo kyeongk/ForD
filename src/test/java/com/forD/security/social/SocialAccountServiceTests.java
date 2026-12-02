@@ -24,11 +24,13 @@ class SocialAccountServiceTests {
 	private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(4);
 	private MemberMapper memberMapper;
 	private SocialAccountService service;
+	private com.forD.mail.MailService mailService;
 
 	@BeforeEach
 	void setUp() {
 		memberMapper = mock(MemberMapper.class);
-		service = new SocialAccountService(memberMapper, passwordEncoder);
+		mailService = mock(com.forD.mail.MailService.class);
+		service = new SocialAccountService(memberMapper, passwordEncoder, mailService);
 		when(memberMapper.findSocialProviders("drama01")).thenReturn(List.of());
 	}
 
@@ -41,7 +43,7 @@ class SocialAccountServiceTests {
 	}
 
 	private PendingSocialLink pending() {
-		return PendingSocialLink.of("google", "111", "drama01");
+		return PendingSocialLink.of("google", "111", "drama01", "길동", "me@gmail.com");
 	}
 
 	@Test
