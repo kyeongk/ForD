@@ -22,7 +22,7 @@ create table watched_drama_tbl(
     watchedStartDate datetime,
     watchedEndDate datetime,
     watchedRegDate datetime default now() NOT NULL,
-    avgScore int NOT NULL,
+    avgScore double NOT NULL, -- 별 반 개(0.5) 단위
     totalReview varchar(1000),
     modifyDate datetime,
     userid varchar(50) NOT NULL
@@ -45,7 +45,7 @@ create table epi_review_tbl(
 	id int auto_increment primary key,
     viewState varchar(10),
     all_drama_id int NOT NULL,
-    score int NOT NULL,
+    score double NOT NULL, -- 별 반 개(0.5) 단위
     epiReview varchar(1000),
     epiNumber int NOT NULL,
     watchedDate datetime,
