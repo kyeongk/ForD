@@ -57,6 +57,14 @@ class SecurityRulesTests {
 	}
 
 	@Test
+	void socialLoginIsOffWithoutProviderKeys() throws Exception {
+		//키가 없으면 소셜 로그인 주소는 다른 보호된 주소와 똑같이 로그인 화면으로 간다
+		mvc.perform(get("/oauth2/authorization/google")).andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(get("/customLogin")).andExpect(
+				org.springframework.test.web.servlet.result.MockMvcResultMatchers.model().attribute("socialProviders", java.util.List.of()));
+	}
+
+	@Test
 	void publicPagesStayOpen() throws Exception {
 		mvc.perform(get("/customLogin")).andExpect(status().isOk());
 		mvc.perform(get("/member/signUp")).andExpect(status().isOk());

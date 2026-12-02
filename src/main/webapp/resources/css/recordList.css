@@ -1406,6 +1406,58 @@ div#page-wrapper{
 	min-height: 930px;
 }
 
+/* 소셜 로그인 버튼 */
+.socialLoginDiv{
+	margin-top: 20px;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.socialLoginText{
+	position: relative;
+	margin: 0 0 15px;
+	text-align: center;
+	font-size: 12px;
+	color: #999;
+}
+.socialLoginText:before{
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	border-top: 1px solid #eee;
+}
+.socialLoginText span{
+	position: relative;
+	padding: 0 10px;
+	background-color: #fff;
+}
+.socialBtn{
+	margin-top: 8px;
+	font-size: 15px;
+	font-weight: 700;
+}
+.socialBtn i{
+	margin-right: 6px;
+}
+.socialGoogle{
+	color: #3c4043;
+	background-color: #fff;
+	border: 1px solid #dadce0;
+}
+.socialGoogle:hover, .socialGoogle:focus{
+	color: #3c4043;
+	background-color: #f7f8f8;
+}
+.socialKakao{
+	color: #191919;
+	background-color: #fee500;
+	border: 1px solid #fee500;
+}
+.socialKakao:hover, .socialKakao:focus{
+	color: #191919;
+	background-color: #f5dc00;
+}
+
 /* 나의 편성표 */
 .scheduleWeek{
 	display: flex;

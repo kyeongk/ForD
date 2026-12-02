@@ -75,12 +75,19 @@ public class MemberServiceImpl implements MemberService{
 	//사용자의 회원수정
 	@Override
 	public boolean modifyByUser(MemberVO member) {
-		String encPw=pwencoder.encode(member.getUserpw());
-		member.setUserpw(encPw);
+		//닉네임과 이메일만 바꾼다. 이메일을 비워 보내면 빈 문자열 대신 null 로 저장한다(소셜 회원)
+		if(member.getUserEmail()!=null&&member.getUserEmail().isBlank()) {
+			member.setUserEmail(null);
+		}
 		return mapper.modifyByUser(member)==1;
 	}
 	@Override
 	public boolean modifyPwByUser(MemberVO member) {
+		//소셜 로그인 회원은 비밀번호를 쓰지 않으므로 바꿀 수 없다
+		MemberVO saved=mapper.read(member.getUserid());
+		if(saved==null||saved.isSocial()) {
+			return false;
+		}
 		String encPw=pwencoder.encode(member.getUserpw());
 		member.setUserpw(encPw);
 		return mapper.modifyPwByUser(member)==1;

@@ -24,6 +24,16 @@ spring:
 ford:
   # 포스터/첨부파일 저장 폴더
   upload-dir: ${FORD_UPLOAD_DIR:C:/YKProject/forD/upload}
+  # 소셜 로그인. 클라이언트 ID와 시크릿을 둘 다 넣은 제공자만 켜지고, 비워 두면 버튼이 보이지 않는다.
+  oauth:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    kakao:
+      client-id: ${KAKAO_CLIENT_ID:}
+      client-secret: ${KAKAO_CLIENT_SECRET:}
+      # 이메일도 받으려면 카카오 콘솔에서 동의항목을 켠 뒤 "profile_nickname,account_email" 로 설정
+      scope: ${KAKAO_SCOPE:profile_nickname}
 
 logging:
   level:

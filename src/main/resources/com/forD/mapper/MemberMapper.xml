@@ -12,6 +12,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<result property="userEmail" column="userEmail"/>
 	<result property="regDate" column="regDate"/>
 	<result property="updateDate" column="updateDate"/>
+	<result property="provider" column="provider"/>
+	<result property="providerId" column="providerId"/>
 	<collection property="authList" resultMap="authMap"></collection>
 	<collection property="authvo" javaType="com.forD.domain.AuthVO">
 		<id property="userid" column="userid"/>
@@ -30,7 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<trim prefix="OR">
 				<choose>
 					<when test="type=='I'.toString()"> mem.userid like CONCAT ('%',#{keyword},'%') </when>
-					<when test="type=='N'.toString()"> username like CONCAT ('%',#{keyword},'%') </when>
+					<when test="type=='N'.toString()"> uname like CONCAT('%',#{keyword},'%') </when>
 					<when test="type=='A'.toString()"> auth like CONCAT ('%',#{keyword},'%') </when>
 				</choose>
 			</trim>
@@ -45,6 +47,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 <insert id="signUp">
 	insert into member_tbl (userid,userpw,uname,userEmail) values(#{userid},#{userpw},#{uname},#{userEmail})
+</insert>
+
+<!-- 소셜 로그인 회원: 제공자(google/kakao)와 그 서비스의 사용자 고유번호로 찾는다 -->
+<select id="findBySocial" resultMap="memberMap">
+	select mem.*, auth from member_tbl mem left outer join member_auth_tbl auth on mem.userid=auth.userid
+	where mem.provider=#{provider} and mem.providerId=#{providerId}
+</select>
+
+<insert id="signUpSocial">
+	insert into member_tbl (userid,userpw,uname,userEmail,provider,providerId)
+	values(#{userid},#{userpw},#{uname},#{userEmail},#{provider},#{providerId})
 </insert>
 
 <!-- 중복확인 -->

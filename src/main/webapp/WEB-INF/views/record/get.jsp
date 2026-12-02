@@ -743,7 +743,7 @@ $(document).ready(function(){
 						str+="<option value='3'>3</option><option value='3.5'>3.5</option><option value='4'>4</option><option value='4.5'>4.5</option><option value='5'>5</option>";
 						str+="</select><script type='text/javascript'>$(function(){$('#recordRating"+i+"').barrating";
 						str+="('show',{theme: 'fontawesome-stars-o',showSelectedRating: false,initialRating :"+list[i].score+",onSelect:";
-						str+="function(value,text){if(value==''){var id="+list[i].id+";var userid="+list[i].userid+";var chk=confirm('리뷰를 삭제하시겠습니까?');if(chk==true)";
+						str+="function(value,text){if(value==''){var id="+list[i].id+";var userid='"+list[i].userid+"';var chk=confirm('리뷰를 삭제하시겠습니까?');if(chk==true)";
 						str+="{epiReviewService.remove(id,userid,function(result){alert('삭제되었습니다.');});}else{$('#recordRating"+i+"').barrating('set',"+list[i].score+");return;}";
 						str+="}else{var epiReview={id:"+list[i].id+",score:value}; ";
 						str+="epiReviewService.modifyScore(epiReview);}}});});</script";

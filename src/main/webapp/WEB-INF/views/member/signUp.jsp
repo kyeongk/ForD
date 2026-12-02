@@ -44,6 +44,7 @@
                    			</tr>
                    		</table>
 	            </form>
+	            <%@include file="../includes/socialLogin.jsp" %>
             </div>
         </div>
     </div>

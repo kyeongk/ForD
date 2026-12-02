@@ -74,10 +74,14 @@ create table member_tbl(
 	userid varchar(50) primary key,
     userpw varchar(100) NOT NULL,
     uname varchar(20) NOT NULL,
-    useremail varchar(100) NOT NULL,
+    useremail varchar(100), -- 소셜 로그인 회원은 이메일이 없을 수 있다
     regDate datetime default now() NOT NULL,
     updateDate datetime,
-    enabled char(1) default '1'
+    enabled char(1) default '1',
+    -- 소셜 로그인으로 가입한 회원만 값이 있다 (provider: google/kakao, providerId: 그 서비스의 사용자 고유번호)
+    provider varchar(20),
+    providerId varchar(100),
+    unique key uk_member_social (provider, providerId)
 );
 create table member_auth_tbl(
 	userid varchar(50) primary key,

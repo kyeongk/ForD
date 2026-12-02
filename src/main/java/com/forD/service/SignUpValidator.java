@@ -35,6 +35,11 @@ public final class SignUpValidator {
 		return null;
 	}
 
+	//닉네임 규칙만 따로 확인(회원정보 수정에서 사용)
+	public static boolean isValidName(String name) {
+		return matches(NAME, name);
+	}
+
 	private static boolean matches(Pattern pattern, String value) {
 		return value!=null&&pattern.matcher(value).matches();
 	}

@@ -27,6 +27,20 @@
                    				</td>
                    				<td></td>
                    			</tr>
+                   			<%-- 소셜 로그인 회원: 비밀번호가 없으므로 로그인 방식만 보여주고, 이메일은 제공자가 준 값을 그대로 둔다 --%>
+                   			<c:if test="${member.social }">
+                   			<tr>
+                   				<td>로그인 방식</td>
+                   				<td><input class="form-control joinInput" readonly value='${member.provider eq "kakao" ? "카카오" : "Google" } 계정으로 로그인'></td>
+                   				<td></td>
+                   			</tr>
+                   			<tr>
+                   				<td>이메일</td>
+                   				<td><input class="form-control joinInput" type='text' name='userEmail' placeholder="제공받은 이메일 없음" readonly value='<c:out value="${member.userEmail }"/>'></td>
+                   				<td></td>
+                   			</tr>
+                   			</c:if>
+                   			<c:if test="${!member.social }">
                    			<tr>
                    				<td>비밀번호</td>
                    				<td>
@@ -51,6 +65,7 @@
                    				</td>
                    				<td><button class="btn myInfoBtn" value='Y' id='emailDupliBtn'>중복확인</button></td>
                    			</tr>
+                   			</c:if>
                    			<tr>
                    				<td></td>
                    				<td class='myInfoBtnTd'>
@@ -79,8 +94,18 @@ $(document).ready(function(e){
 	var formObj=$(".myInfoForm");
 	var originalUserEmail='<c:out value="${member.userEmail }"/>';
 	var modifyResult='<c:out value="${modifyResult }"/>';
+	//소셜 로그인 회원은 비밀번호가 없어서 비밀번호 확인 없이 닉네임만 수정한다
+	var isSocial=${member.social ? 'true' : 'false'};
 	$("#memberModifyBtn").on("click",function(e){
 		e.preventDefault();
+		if(isSocial){
+			if($("input[name='uname']").attr("data-id")=="Y"){
+				$(".myInfoForm").submit();
+			}else{
+				alert("닉네임은 1~10자 사이의 한글, 영문, 숫자로 입력해주세요.");
+			}
+			return;
+		}
 		var userpw=$("input[name='userpw']").data("id");
 		var pwcheckInput=$("#pwcheckInput").data("id");
 		var userEmail=$("input[name='userEmail']").data("id");
@@ -108,6 +133,8 @@ $(document).ready(function(e){
 	if(modifyResult=='success'){
 		alert("변경되었습니다.");
 		$(".myPageForm").submit();
+	}else if(modifyResult=='invalid'){
+		alert("입력한 내용을 확인해주세요. 변경되지 않았습니다.");
 	}
 	//비밀번호만 변경
 	$("#modifyPwBtn").on("click",function(e){
@@ -123,6 +150,12 @@ $(document).ready(function(e){
 	//회원탈퇴
 	$("#memberRemoveBtn").on("click",function(e){
 		e.preventDefault();
+		if(isSocial){
+			if(confirm("탈퇴시 작성된 리뷰가 모두 삭제됩니다. 계속하시겠습니까?")){
+				$(".myInfoForm").attr("action","/member/removeByUser").submit();
+			}
+			return;
+		}
 		var userpw=$("input[name='userpw']").data("id");
 		var pwcheckInput=$("#pwcheckInput").data("id");
 		var inputPw=$("input[name='userpw']").val();

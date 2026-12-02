@@ -18,8 +18,11 @@ Web page where you can record your reviews on each episode of the drama. (2021.0
 - 정주행(다시 보기) 기록
 - 시청완료한 드라마에 총평과 평점 남기기 → 드라마 평균 평점에 반영
 
+- 나의 편성표: 시청중인 드라마를 방영 요일별로 보기
+
 **회원**
 - 회원가입(아이디·이메일 중복 확인), 로그인, 로그인 유지
+- 소셜 로그인: Google, 카카오 (OAuth 2.0)
 - 내 정보·비밀번호 수정, 회원 탈퇴
 
 **관리자**
@@ -36,7 +39,7 @@ Web page where you can record your reviews on each episode of the drama. (2021.0
 | 구분 | 사용 기술 |
 |---|---|
 | Language | Java 21 |
-| Framework | Spring Boot 4.1 (Spring MVC, Spring Security) |
+| Framework | Spring Boot 4.1 (Spring MVC, Spring Security, OAuth2 Client) |
 | DB | MySQL, MyBatis |
 | View | JSP / JSTL, jQuery, Bootstrap |
 | Build | Maven (Maven Wrapper 포함) |
@@ -60,6 +63,8 @@ source sql/sample-data.sql;   -- 선택: 예시 드라마 12편
 ```
 
 MySQL Workbench를 쓴다면 `ford` 스키마를 선택한 뒤 두 파일을 열어 실행하면 됩니다.
+
+예전 버전의 스키마로 이미 만들어 둔 DB가 있다면, 새로 만드는 대신 [`sql/upgrade-existing-db.sql`](sql/upgrade-existing-db.sql)을 실행해 최신 구조로 맞춥니다.
 
 ### 3. 환경변수 설정
 DB 접속 정보와 업로드 폴더는 환경변수로 넣습니다. 비밀번호를 설정 파일에 적지 않기 위해서입니다.
@@ -96,6 +101,29 @@ export FORD_UPLOAD_DIR="$HOME/ford-upload"
 ```sql
 update member_auth_tbl set auth = 'ROLE_ADMIN' where userid = '내 아이디';
 ```
+
+### 6. 소셜 로그인 켜기 (선택)
+아래 환경변수를 넣지 않으면 소셜 로그인 버튼이 보이지 않고, 아이디·비밀번호 로그인만으로 동작합니다. 클라이언트 ID와 시크릿을 **둘 다** 넣은 서비스만 켜집니다.
+
+| 환경변수 | 설명 |
+|---|---|
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth 클라이언트 |
+| `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 카카오 REST API 키와 Client Secret |
+| `KAKAO_SCOPE` | 카카오에 요청할 동의항목. 기본값 `profile_nickname` |
+
+**Google** — [Google Cloud Console](https://console.cloud.google.com/) > API 및 서비스 > 사용자 인증 정보
+1. OAuth 동의 화면을 구성합니다. (테스트 단계에서는 로그인할 Google 계정을 테스트 사용자로 추가)
+2. "OAuth 클라이언트 ID"를 "웹 애플리케이션" 유형으로 만듭니다.
+3. 승인된 리디렉션 URI에 `http://localhost:8080/login/oauth2/code/google` 을 추가합니다.
+
+**카카오** — [Kakao Developers](https://developers.kakao.com/) > 내 애플리케이션
+1. 애플리케이션을 만들고 "카카오 로그인"을 활성화합니다.
+2. Redirect URI에 `http://localhost:8080/login/oauth2/code/kakao` 를 등록합니다.
+3. 동의항목에서 "닉네임"을 켭니다.
+4. 보안 메뉴에서 Client Secret을 발급하고 "사용함"으로 설정합니다.
+5. 앱 키의 "REST API 키"가 `KAKAO_CLIENT_ID` 입니다.
+
+소셜 로그인으로 처음 들어오면 `google_고유번호` / `kakao_고유번호` 형태의 아이디로 자동 가입됩니다. 같은 이메일로 이미 가입한 회원이 있으면 계정을 합치지 않고 안내 문구를 보여줍니다.
 
 ### 테스트 / 빌드
 

@@ -102,16 +102,20 @@ public class MemberController {
 	//사용자가 회원정보 수정함
 	@PostMapping("/modifyByUser")
 	@PreAuthorize("principal.username==#member.userid")
-	public String modifyByUser(MemberVO member/*, RedirectAttributes rttr*/,Model model) {
-		service.modifyByUser(member);
-		model.addAttribute("modifyResult", "success");
+	public String modifyByUser(MemberVO member,Model model) {
+		if(SignUpValidator.isValidName(member.getUname())) {
+			service.modifyByUser(member);
+			model.addAttribute("modifyResult", "success");
+		}else {
+			model.addAttribute("modifyResult", "invalid");
+		}
 		return "forward:/member/myInfo";
 	}
 	@PostMapping("/modifyPwByUser")
 	@PreAuthorize("principal.username==#member.userid")
-	public String modifyPwByUser(MemberVO member/*, RedirectAttributes rttr*/,Model model) {
-		service.modifyPwByUser(member);
-		model.addAttribute("modifyResult", "success");
+	public String modifyPwByUser(MemberVO member,Model model) {
+		//소셜 로그인 회원이면 바꾸지 않고 false 가 돌아온다
+		model.addAttribute("modifyResult", service.modifyPwByUser(member)?"success":"invalid");
 		return "forward:/member/myInfo";
 	}
 	//사용자의 회원탈퇴
