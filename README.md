@@ -50,9 +50,16 @@ Web page where you can record your reviews on each episode of the drama. (2021.0
 Maven은 따로 설치하지 않아도 됩니다. (`mvnw` 가 알아서 받아옵니다)
 
 ### 2. DB 준비
-MySQL에 `ford` 데이터베이스를 만들고 아래 테이블을 생성합니다.
+MySQL에 `ford` 데이터베이스를 만들고 [`sql/schema.sql`](sql/schema.sql)을 실행해 테이블을 생성합니다.
 
-`member_tbl`, `member_auth_tbl`, `all_drama_tbl`, `watched_drama_tbl`, `watching_drama_tbl`, `wishes_drama_tbl`, `epi_review_tbl`, `admin_board_tbl`, `attach_tbl`, `persistent_logins`(로그인 유지용)
+```sql
+create database ford default character set utf8mb4;
+use ford;
+source sql/schema.sql;
+source sql/sample-data.sql;   -- 선택: 예시 드라마 12편
+```
+
+MySQL Workbench를 쓴다면 `ford` 스키마를 선택한 뒤 두 파일을 열어 실행하면 됩니다.
 
 ### 3. 환경변수 설정
 DB 접속 정보와 업로드 폴더는 환경변수로 넣습니다. 비밀번호를 설정 파일에 적지 않기 위해서입니다.
