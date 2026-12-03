@@ -140,7 +140,9 @@ $(document).ready(function(){
 		centerPadding:"20px",
 		variableWidth:true,
 		slidesToShow:6,
-		slidesToScroll:6
+		slidesToScroll:6,
+		//휴대폰에서는 한 번에 두 장씩 넘긴다
+		responsive:[{breakpoint:768, settings:{slidesToShow:2, slidesToScroll:2}}]
 	});
 	$(".slide2").slick({
 		prevArrow : "<i class='slick-prev fas fa-angle-left mainSlide1Prev'></i>", 
@@ -150,7 +152,9 @@ $(document).ready(function(){
 		centerPadding:"20px",
 		variableWidth:true,
 		slidesToShow:6,
-		slidesToScroll:6
+		slidesToScroll:6,
+		//휴대폰에서는 한 번에 두 장씩 넘긴다
+		responsive:[{breakpoint:768, settings:{slidesToShow:2, slidesToScroll:2}}]
 	});
 	$(".slide3").slick({
 		prevArrow : "<i class='slick-prev fas fa-angle-left mainSlide1Prev'></i>", 
@@ -160,7 +164,9 @@ $(document).ready(function(){
 		centerPadding:"20px",
 		variableWidth:true,
 		slidesToShow:6,
-		slidesToScroll:6
+		slidesToScroll:6,
+		//휴대폰에서는 한 번에 두 장씩 넘긴다
+		responsive:[{breakpoint:768, settings:{slidesToShow:2, slidesToScroll:2}}]
 	});
 	$(".move").on("click",function(e){
 		e.preventDefault();

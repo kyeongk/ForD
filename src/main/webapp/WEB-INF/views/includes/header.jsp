@@ -52,6 +52,7 @@
 	
 	<!-- 내가 만든 css -->
 	<link rel="stylesheet" href="/resources/css/recordList.css">
+	<link rel="stylesheet" href="/resources/css/mobile.css">
 	
 	<script type="text/javascript" src="/resources/js/jquery-3.5.1.js"></script>
 	
