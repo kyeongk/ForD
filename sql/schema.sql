@@ -2,6 +2,8 @@
 -- 사용법: MySQL 에서 ford 데이터베이스를 만든 뒤 이 파일을 실행한다.
 --   create database ford default character set utf8mb4;
 --   use ford;
+-- 한글이 깨지지 않도록, 이 파일을 실행하는 접속의 문자 집합을 맞춘다
+set names utf8mb4;
 
 create table all_drama_tbl(
 	id int auto_increment primary key,

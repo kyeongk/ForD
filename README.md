@@ -1,5 +1,7 @@
 # ForD
 
+[![build](https://github.com/kyeongk/ForD/actions/workflows/build.yml/badge.svg)](https://github.com/kyeongk/ForD/actions/workflows/build.yml)
+
 Web page where you can record your reviews on each episode of the drama. (2021.04.26~)
 
 **ForD(For Drama)** 는 드라마를 보면서 회차마다 평점과 감상평을 남기고, 내가 본 드라마·보고 있는 드라마·볼 드라마를 한곳에서 관리하는 드라마 기록 사이트입니다.
@@ -46,8 +48,30 @@ Web page where you can record your reviews on each episode of the drama. (2021.0
 | DB | MySQL, MyBatis |
 | View | JSP / JSTL, jQuery, Bootstrap |
 | Build | Maven (Maven Wrapper 포함) |
+| 실행·검증 | Docker Compose, GitHub Actions (푸시할 때마다 빌드와 테스트) |
 
-## 로컬에서 실행하기
+## Docker로 한 번에 실행하기
+
+[Docker Desktop](https://www.docker.com/products/docker-desktop/)만 있으면 JDK나 MySQL을 설치하지 않고 실행할 수 있습니다.
+
+```bash
+docker compose up --build
+```
+
+처음에는 이미지를 빌드하느라 몇 분 걸립니다. 준비되면 http://localhost:8080 으로 접속합니다.
+
+- DB(MySQL 8.4)와 앱이 함께 뜨고, 처음 한 번 테이블 생성과 예시 드라마 12편 입력까지 자동으로 됩니다.
+- DB 포트는 밖으로 열지 않고, 앱은 내 컴퓨터(`127.0.0.1`)에서만 접속할 수 있습니다.
+- 데이터와 업로드한 포스터는 Docker 볼륨에 남습니다. 끄려면 `docker compose down`, 데이터까지 지우려면 `docker compose down -v` 를 실행합니다.
+- 소셜 로그인이나 메일 발송을 켜려면 [`.env.example`](.env.example)을 `.env` 로 복사해 키를 채웁니다. `.env` 는 git에 올라가지 않습니다.
+
+관리자 계정은 회원가입을 한 뒤 아래 명령으로 권한을 바꿉니다.
+
+```bash
+docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -uford ford -e "update member_auth_tbl set auth=\"ROLE_ADMIN\" where userid=\"내 아이디\""'
+```
+
+## 로컬에서 직접 실행하기
 
 ### 1. 준비물
 - JDK 21 이상

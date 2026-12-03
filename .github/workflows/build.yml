@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # DB 가 있어야 도는 테스트(SocialSignUpDbTests)까지 함께 돌리기 위한 일회용 MySQL.
+    # 이 작업이 끝나면 사라지고, 비밀번호도 이 작업 안에서만 쓰인다.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: ford
+          MYSQL_ROOT_PASSWORD: ci-only-throwaway
+          TZ: Asia/Seoul
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-only-throwaway"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    env:
+      FORD_DB_URL: jdbc:mysql://127.0.0.1:3306/ford?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      FORD_DB_USERNAME: root
+      FORD_DB_PASSWORD: ci-only-throwaway
+      FORD_DB_IT: "true"
+      FORD_UPLOAD_DIR: ${{ runner.temp }}/ford-upload
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Create tables
+        run: MYSQL_PWD="$FORD_DB_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -uroot --default-character-set=utf8mb4 ford < sql/schema.sql
+
+      - name: Build and test
+        run: ./mvnw -B verify

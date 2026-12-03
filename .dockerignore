@@ -1,0 +1,6 @@
+# 이미지 빌드에 필요한 것은 mvnw, .mvn, pom.xml, src 뿐이다
+*
+!mvnw
+!.mvn
+!pom.xml
+!src

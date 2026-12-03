@@ -1,5 +1,7 @@
 -- 임시 데이터 넣기(all_drama_tbl) : 선택 사항
 -- 포스터 이미지는 포함되어 있지 않으므로, 관리자 계정으로 드라마 수정 화면에서 올린다.
+-- 한글이 깨지지 않도록, 이 파일을 실행하는 접속의 문자 집합을 맞춘다
+set names utf8mb4;
 insert into all_drama_tbl(title,broadcastingName,startDate,endDate,state,totalEpisode)
 values('괴물', 'JTBC', 20210219, 20210410, '방영종료', 16);
 insert into all_drama_tbl(title,broadcastingName,startDate,endDate,state,totalEpisode)
