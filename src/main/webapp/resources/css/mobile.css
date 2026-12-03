@@ -1,0 +1,487 @@
+/*
+ * 휴대폰 화면(폭 767px 이하)용 보정.
+ * 원래 화면은 넓은 모니터 기준으로 만들어져서(머리말 최소 폭 840px, 메인 슬라이드 폭 1610px 등)
+ * 좁은 화면에서는 가로로 넘치거나 화면 전체가 축소돼 보였다.
+ * 넓은 화면의 모양은 건드리지 않도록 모든 규칙을 이 미디어 쿼리 안에만 둔다.
+ * recordList.css 뒤에 불러와야 한다.
+ */
+@media (max-width: 767px){
+
+	/* ---------- 머리말: 1줄 로고와 버튼, 2줄 검색, 3줄 내 목록 메뉴 ---------- */
+	nav.navbar.navbar-default.navbar-static-top{
+		position: relative;
+		min-width: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		padding: 6px 12px 10px;
+	}
+	/* 묶음 상자는 없는 셈 치고, 안의 항목들을 한 줄씩 직접 배치한다 */
+	.navbar-header, .userDiv{
+		display: contents;
+	}
+	.navbar-brand{
+		order: 1;
+		flex: 1 1 auto;
+		float: none;
+		height: auto;
+		min-width: 0;
+		margin: 0;
+		padding: 2px 0 6px;
+		font-size: 34px;
+		line-height: 1.2;
+	}
+	.navbar>.container .navbar-brand, .navbar>.container-fluid .navbar-brand, .navbar-brand{
+		margin-left: 0;
+	}
+	.recordBtn{
+		order: 2;
+		width: auto;
+		height: 40px;
+		padding: 0 8px;
+		font-size: 14px;
+	}
+	.userBtn{
+		order: 3;
+		width: auto;
+		height: 36px;
+		margin: 0 0 0 6px;
+		padding: 0 10px;
+	}
+	.userIcon{
+		order: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+	}
+	.userIcon>i{
+		float: none;
+		margin: 0;
+	}
+	nav.navbar .dropdown-menu{
+		top: 52px;
+		right: 12px;
+		left: auto;
+	}
+	nav.navbar .dropdown-menu>li>a{
+		padding: 8px 14px;
+	}
+	.headerSearchForm{
+		order: 4;
+		flex: 0 0 100%;
+		display: block;
+		margin: 0;
+	}
+	.searchDiv{
+		display: flex;
+		width: 100%;
+		margin-bottom: 0;
+	}
+	.searchDiv>input{
+		flex: 1;
+	}
+	.searchDiv>.input-group-btn{
+		width: auto;
+	}
+	.menu{
+		order: 5;
+		flex: 0 0 100%;
+		display: block;
+		margin-top: 8px;
+	}
+	.firstMenu{
+		display: flex;
+		justify-content: space-between;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.firstMenu>li{
+		float: none;
+		margin: 0;
+		padding: 0;
+	}
+	.firstMenu>li>a{
+		display: block;
+		padding: 8px 6px;
+		font-size: 14px;
+		line-height: 1.4;
+	}
+
+	/* 입력칸 글자가 16px 보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+	.form-control, input[type='text'], input[type='password'], input[type='email'], textarea, select{
+		font-size: 16px;
+	}
+
+	/* ---------- 본문 공통 ---------- */
+	div#page-wrapper{
+		margin: 0 0 30px;
+		padding: 0 15px;
+		min-height: 60vh;
+	}
+	h1.page-header{
+		margin: 22px 0 10px;
+		font-size: 22px;
+		text-align: left;
+	}
+	.pageHeaderBtnDiv, .watchedListDiv{
+		display: block;
+		float: none;
+		width: auto;
+		height: auto;
+		margin: 10px 0;
+	}
+	.topDiv{
+		right: 16px;
+		bottom: 24px;
+	}
+
+	/* ---------- 바닥글 ---------- */
+	footer{
+		margin-top: 20px;
+	}
+	.footerP{
+		min-height: 0;
+		margin: 0;
+		padding: 0 10px;
+	}
+	.footerMenu{
+		margin: 0;
+		padding: 0;
+		text-align: center;
+	}
+	.footerMenu li{
+		display: inline-block;
+		margin: 0 8px;
+		font-size: 13px;
+		line-height: 44px;
+	}
+
+	/* ---------- 메인: 옆으로 넘기는 포스터 목록 ---------- */
+	.mainDiv1, .mainDiv2{
+		margin-top: 22px;
+	}
+	.mainDiv1Title, .mainDiv2Title{
+		margin: 0 0 10px;
+		font-size: 18px;
+	}
+	.slideDiv{
+		width: auto;
+	}
+	.mainUl, ul.list-inline.mainUl.slide.slick-initialized.slick-slider{
+		max-width: 100%;
+		margin-left: 0;
+	}
+	.mainUl .list-inline-item{
+		margin: 0 10px 0 0;
+		padding: 0;
+	}
+	.mainDiv>.imgDiv{
+		width: 140px;
+		height: 200px;
+	}
+	.mainDiv>.titleDiv{
+		max-width: 140px;
+		font-size: 15px;
+	}
+	.mainDiv>.dramaInfoDiv{
+		max-width: 140px;
+		font-size: 12px;
+	}
+	/* 손가락으로 넘기므로 화살표는 숨긴다(화면 밖으로 나가 가로 스크롤을 만들기도 했다) */
+	.mainSlide1Prev, .mainSlide1next{
+		display: none !important;
+	}
+
+	/* ---------- 로그인, 회원가입, 회원정보 ---------- */
+	.loginTitle, .footerTitle{
+		margin-top: 32px;
+		margin-bottom: 22px;
+		font-size: 28px;
+	}
+	.useridText{
+		margin-top: 40px;
+	}
+	.myInfoTable tr td:first-child{
+		padding-left: 4px;
+		padding-right: 6px;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+	.myInfoTable tr td:last-child{
+		padding: 10px 0;
+	}
+
+	/* ---------- 드라마 상세 ---------- */
+	.poster{
+		width: 170px;
+		min-height: 0;
+	}
+	.episodeDivHeader .headerNote{
+		display: block;
+		margin: 2px 0 0;
+	}
+
+	/* ---------- 머리말 보정: 넓은 화면용 높이와 줄 간격을 되돌린다 ---------- */
+	.navbar-brand{
+		text-align: left;
+	}
+	.menu{
+		height: auto;
+	}
+	.menu li{
+		display: block;
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.4;
+	}
+	.mainUl{
+		padding-left: 0;
+	}
+
+	/* ---------- 기록하기 목록: 한 줄에 드라마 하나, 왼쪽 포스터와 오른쪽 정보 ---------- */
+	h1.listHeader{
+		width: auto;
+	}
+	.recordListOrder{
+		margin-top: 26px;
+	}
+	.recordUl{
+		margin-left: 0;
+		padding-left: 0;
+	}
+	.recordUl>li{
+		display: flex;
+		width: 100%;
+		min-width: 0;
+		min-height: 0;
+		margin: 0 0 10px;
+	}
+	.recordListLi>.recordImgDiv{
+		flex: 0 0 100px;
+		float: none;
+		width: auto;
+		padding: 0 10px 0 0;
+	}
+	.recordListLi>.recordImgDiv+div{
+		flex: 1;
+		float: none;
+		width: auto;
+		min-width: 0;
+		padding: 0;
+	}
+	.posterDiv{
+		width: 90px;
+		height: 124px;
+		margin: 10px 0;
+	}
+	.recordTitle{
+		margin-top: 10px;
+		font-size: 16px;
+	}
+	.recordRatingDiv{
+		height: 66px;
+	}
+	.recordRatingDiv .br-theme-fontawesome-stars-o .br-widget a:after{
+		font-size: 32px;
+	}
+	.recordRatingDiv>.icons{
+		bottom: -6px;
+		font-size: 28px;
+	}
+
+	/* ---------- 드라마 상세: 리뷰 한 건을 "회차와 별점 / 감상평 / 날짜" 세 줄로 ---------- */
+	.episodeDivHeader{
+		font-size: 22px;
+	}
+	.nonmemberText{
+		margin-top: 30px;
+		font-size: 16px;
+	}
+	.replayCheck{
+		width: auto;
+		margin: 20px 0 0 4px;
+	}
+	.episodeTbl{
+		display: block;
+		margin: 10px 6px;
+	}
+	.episodeTbl tbody{
+		display: block;
+	}
+	.episodeTbl tr{
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.episodeTbl td{
+		display: block;
+	}
+	.episodeNumTd{
+		width: auto;
+		min-width: 62px;
+		padding-left: 8px;
+		font-size: 22px;
+		text-align: left;
+	}
+	.scoreTd{
+		width: auto;
+		height: auto;
+	}
+	.episodeTbl td.episodeReviewTd{
+		display: -webkit-box;
+		flex: 0 0 100%;
+		max-width: 100%;
+		padding: 8px;
+	}
+	.watchedDateTd{
+		padding-left: 8px;
+		text-align: left;
+	}
+	.publicSort{
+		display: block;
+		float: none;
+		margin: 6px 0 8px;
+	}
+
+	/* 기록하기 목록의 별과 아이콘이 겹치지 않게 조금 줄인다 */
+	.recordRatingDiv .br-theme-fontawesome-stars-o .br-widget a:after{
+		font-size: 26px;
+	}
+	.recordRatingDiv>.icons{
+		bottom: -4px;
+		font-size: 24px;
+	}
+
+	/* 종합 리뷰: 별점 줄과 감상평 줄을 나눈다 */
+	.totalUl .scoreTd{
+		flex: 0 0 100%;
+		min-height: 50px;
+		text-align: left;
+	}
+
+	/* ---------- 회원가입, 회원정보 표: 항목 이름을 위로 올리고 입력칸을 넓게 ---------- */
+	.myInfoTable, .myInfoTable tbody{
+		display: block;
+	}
+	.myInfoTable{
+		padding: 4px 10px;
+	}
+	.myInfoTable tr{
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		padding: 8px 0;
+		border-top: 1px solid #eee;
+	}
+	.myInfoTable tr:first-child{
+		border-top: 0;
+	}
+	.myInfoTable>tbody>tr>td{
+		display: block;
+		padding: 0;
+		border-top: 0;
+	}
+	.myInfoTable tr td:first-child{
+		flex: 0 0 100%;
+		padding: 0 0 4px;
+		text-align: left;
+	}
+	.myInfoTable tr td:nth-child(2){
+		flex: 1 1 60%;
+		min-width: 0;
+		padding: 0;
+	}
+	.myInfoTable tr td:last-child{
+		flex: 0 0 auto;
+		padding: 0;
+	}
+	.myInfoTable tr td:nth-child(3)>button, .myInfoTable tr td:nth-child(3)>.btn{
+		height: 50px;
+		margin: 0 0 0 6px;
+	}
+	.myInfoTable tr td[colspan]{
+		flex: 0 0 100%;
+		text-align: center;
+	}
+
+	/* ---------- 시청완료, 시청중, 시청예정, 검색 결과: 한 줄에 포스터 세 장 ---------- */
+	.watchedListUl{
+		display: flex;
+		flex-wrap: wrap;
+		margin: 0;
+		padding: 0;
+	}
+	.watchedListUl>li{
+		width: 33.33%;
+		min-width: 0;
+		margin: 0 0 10px;
+		padding: 0;
+	}
+	.watchedList{
+		padding: 0 4px;
+	}
+	.watchedList>.imgDiv{
+		width: 100%;
+		height: auto;
+		aspect-ratio: 131 / 190;
+	}
+	.watchedList>.imgDiv img{
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.watchedList>.titleDiv{
+		min-width: 0;
+		font-size: 14px;
+	}
+	.watchedList>.scoreDiv{
+		min-width: 0;
+		font-size: 12px;
+	}
+
+	/* ---------- 나의 편성표: 요일마다 한 줄, 왼쪽에 요일 이름 ---------- */
+	.scheduleWeek{
+		gap: 6px;
+	}
+	.scheduleDay{
+		position: relative;
+		flex: 0 0 auto;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 8px;
+		min-height: 46px;
+		padding: 8px 8px 8px 72px;
+	}
+	.scheduleDayName{
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		width: 62px;
+		margin: 0;
+		padding: 0;
+		border-radius: 6px 0 0 6px;
+	}
+	.scheduleTodayMark{
+		margin-left: 0;
+	}
+	.scheduleWeek .scheduleItem{
+		width: 84px;
+		margin: 0;
+	}
+	.scheduleNone{
+		align-self: center;
+		margin: 0;
+	}
+	.scheduleAnytime .scheduleItem{
+		width: 100px;
+	}
+}

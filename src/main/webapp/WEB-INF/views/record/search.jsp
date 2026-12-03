@@ -25,10 +25,10 @@
 						<div class='col-lg-12 col-md-12 col-sm-12 watchedList'>
 							<div class='imgDiv'>
 								<a class='move' href='<c:out value="${board.id }"/>'>
-								<c:if test="${board.posterUrl ==null}">
-									<img src='../../resources/img/recordtestimg.jpg'>
+								<c:if test="${board.posterUrl ==null||board.posterUrl==''}">
+									<img src='/resources/img/noImage.jpg'>
 								</c:if>
-								<c:if test="${board.posterUrl !=null}">
+								<c:if test="${board.posterUrl !=null&&board.posterUrl.length()>3}">
 									<img src='/display?fileName=<c:out value="${board.posterUrl }"/>'>
 								</c:if>
 								</a>
