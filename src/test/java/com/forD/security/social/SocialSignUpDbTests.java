@@ -396,6 +396,20 @@ class SocialSignUpDbTests {
 	}
 
 	@Test
+	void onlyVerifiedMembersAreCountedAsHoldingAnEmail() {
+		localMember("squatter02", "passw0rd!", "held@example.com", false);
+		assertEquals(0, memberMapper.countVerifiedEmail("held@example.com"));
+
+		localMember("owner02", "passw0rd!", "held@example.com", true);
+		assertEquals(1, memberMapper.countVerifiedEmail("held@example.com"));
+
+		//인증 여부를 가리지 않는 쪽은 둘 다 센다
+		MemberVO probe = new MemberVO();
+		probe.setUserEmail("held@example.com");
+		assertEquals(2, memberMapper.emailDupliChk(probe));
+	}
+
+	@Test
 	void changingTheEmailClearsItsVerification() {
 		localMember("localmember6", "passw0rd!", "old@example.com", true);
 		MemberVO change = new MemberVO();
