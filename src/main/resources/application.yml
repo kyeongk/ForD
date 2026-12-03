@@ -20,10 +20,40 @@ spring:
       datetime:
         # 날짜를 예전처럼 숫자(타임스탬프)로 내려준다. 화면 JS가 이 형식을 전제로 계산함
         write-dates-as-timestamps: true
+  # 메일 발송(이메일 인증, 비밀번호 찾기). 기본값은 Gmail SMTP.
+  # MAIL_USERNAME 과 MAIL_PASSWORD 를 둘 다 넣어야 켜지고, 비워 두면 이메일 인증 없이 동작한다.
+  # Gmail 은 계정 비밀번호가 아니라 "앱 비밀번호"를 넣어야 한다.
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 ford:
   # 포스터/첨부파일 저장 폴더
   upload-dir: ${FORD_UPLOAD_DIR:C:/YKProject/forD/upload}
+  mail:
+    # 보내는 사람 주소. 비워 두면 MAIL_USERNAME 을 쓴다
+    from: ${MAIL_FROM:}
+  # 소셜 로그인. 클라이언트 ID와 시크릿을 둘 다 넣은 제공자만 켜지고, 비워 두면 버튼이 보이지 않는다.
+  oauth:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    kakao:
+      client-id: ${KAKAO_CLIENT_ID:}
+      client-secret: ${KAKAO_CLIENT_SECRET:}
+      # 이메일도 받으려면 카카오 콘솔에서 동의항목을 켠 뒤 "profile_nickname,account_email" 로 설정
+      scope: ${KAKAO_SCOPE:profile_nickname}
 
 logging:
   level:

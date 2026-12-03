@@ -136,16 +136,17 @@
 		</sec:authorize>
     </div>
     
+    <div class="col-lg-9">
     <sec:authorize access="isAnonymous()" >
     <!-- 로그인 안한 사용자에게 보여질 문구 -->
-    <div class="col-lg-9">
+    <div class='getSection'>
     	<p class='nonmemberText'>로그인하시면 종합리뷰와 회차별 리뷰를 기록할 수 있습니다.</p>
     </div>
     </sec:authorize>
     
     <sec:authorize access="isAuthenticated()">
 		
-    <div class="col-lg-9">
+    <div class='getSection'>
     	<div class='episodeDivHeader'>
 			종합 리뷰
 			<c:if test="${checkWatchedTable == 1 }">
@@ -216,7 +217,7 @@
 		
     </div>
     
-    <div class="col-lg-9">
+    <div class='getSection'>
         <div class='episodeDivHeader'>
 			회차별 리뷰
 			<c:if test="${checkWatchingTable == 1 ||checkWatchedTable == 1 }">
@@ -237,6 +238,35 @@
     <!-- /.col-lg-12 -->
     
     </sec:authorize>
+    <%-- 로그인하지 않아도 볼 수 있는 부분: 회차별 평균 평점, 공개된 리뷰 --%>
+    <div class='getSection'>
+    	<div class='episodeDivHeader'>회차별 평균 평점 <span class='headerNote'>모든 회원의 회차별 리뷰 기준, 5점 만점</span></div>
+    	<div class='episodeDivBody scoreChartBody'>
+    		<div id='scoreChart'></div>
+    		<details class='scoreTableDetails'>
+    			<summary>표로 보기</summary>
+    			<table class='scoreTable'>
+    				<thead><tr><th>회차</th><th>평균 평점</th><th>리뷰 수</th></tr></thead>
+    				<tbody></tbody>
+    			</table>
+    		</details>
+    	</div>
+    </div>
+    <div class='getSection'>
+    	<div class='episodeDivHeader'>
+    		모두의 리뷰 <span class='publicCount'></span>
+    		<span class='publicSort'>
+    			<button type='button' data-sort='likes' class='active' aria-pressed='true'>공감순</button>
+    			<button type='button' data-sort='latest' aria-pressed='false'>최신순</button>
+    		</span>
+    	</div>
+    	<div class='episodeDivBody'>
+    		<ul class='publicUl'></ul>
+    	</div>
+    	<div class='publicPaginationDiv'></div>
+    </div>
+    </div>
+    <%-- /.col-lg-9 --%>
 </div>
 <form id='operForm' action="/watched/register" method="post">
 	<input type="hidden" name="${_csrf.parameterName }" value="${_csrf.token }">
@@ -377,6 +407,13 @@
 			            	</div>
 		            	</div>
 	            	</div>
+	            	<div class="row">
+		            	<div class='col-lg-12 reviewOptions'>
+		            		<label class='reviewOption'><input type='checkbox' id='epiSharedModal'> 다른 회원에게 공개</label>
+		            		<label class='reviewOption'><input type='checkbox' id='epiSpoilerModal'> 스포일러 포함</label>
+		            		<p class='help-block'>공개하면 닉네임의 첫 글자와 함께 '모두의 리뷰'에 보이고, 공개하지 않으면 나만 봅니다. 스포일러로 표시한 리뷰는 가려진 채로 보입니다.</p>
+		            	</div>
+	            	</div>
 	            </div>
             </div>
             <div class="modal-footer">
@@ -392,6 +429,7 @@
 </div>
 <!-- /.modal -->
 <script type="text/javascript" src="/resources/js/epiReview.js"></script>
+<script type="text/javascript" src="/resources/js/publicReview.js"></script>
 <script>
 $(document).ready(function(){
 	var operForm=$("#operForm");
@@ -557,7 +595,7 @@ $(document).ready(function(){
 		$("#epiNumberModal").val("");
 		$("#watchedDateModal").val("");
 		$("#epiReviewTextModal").val("");
-		
+		$("#epiSharedModal, #epiSpoilerModal").prop("checked",false);
 	});
 	
 	//아이콘 hover이벤트
@@ -706,6 +744,8 @@ $(document).ready(function(){
 
 	var all_drama_id='<c:out value="${board.id}"/>';
 	var epiUl=$(".epiUl");
+	var publicReady=false;
+	publicReviewUI.init({dramaId:all_drama_id, loggedIn:$("input[name='userid']").val()!='', totalEpisode:totalEpisode});
 	showEpiReview(1)
 	//회차별 리뷰 목록
 	function showEpiReview(page){
@@ -743,12 +783,12 @@ $(document).ready(function(){
 						str+="<option value='3'>3</option><option value='3.5'>3.5</option><option value='4'>4</option><option value='4.5'>4.5</option><option value='5'>5</option>";
 						str+="</select><script type='text/javascript'>$(function(){$('#recordRating"+i+"').barrating";
 						str+="('show',{theme: 'fontawesome-stars-o',showSelectedRating: false,initialRating :"+list[i].score+",onSelect:";
-						str+="function(value,text){if(value==''){var id="+list[i].id+";var userid="+list[i].userid+";var chk=confirm('리뷰를 삭제하시겠습니까?');if(chk==true)";
+						str+="function(value,text){if(value==''){var id="+list[i].id+";var userid='"+list[i].userid+"';var chk=confirm('리뷰를 삭제하시겠습니까?');if(chk==true)";
 						str+="{epiReviewService.remove(id,userid,function(result){alert('삭제되었습니다.');});}else{$('#recordRating"+i+"').barrating('set',"+list[i].score+");return;}";
 						str+="}else{var epiReview={id:"+list[i].id+",score:value}; ";
 						str+="epiReviewService.modifyScore(epiReview);}}});});</script";
-						str+="></td><td rowspan='2' class='episodeReviewTd'>"+epiReviewService.epiReviewFormat(list[i].epiReview)+"</td></tr><tr>";
-						str+="<td colspan='2' class='watchedDateTd'>시청날짜:"+epiReviewService.displayTime(list[i].watchedDate)+"</td></tr></table></li>";
+						str+="></td><td rowspan='2' class='episodeReviewTd'>"+epiReviewService.toSafeHtml(list[i].epiReview)+"</td></tr><tr>";
+						str+="<td colspan='2' class='watchedDateTd'>시청날짜:"+epiReviewService.displayTime(list[i].watchedDate)+(list[i].shared?" <span class='reviewBadge'>공개</span>":"")+(list[i].spoiler?" <span class='reviewBadge spoilerBadge'>스포일러</span>":"")+"</td></tr></table></li>";
 						
 						/*스크립트 부분 보기좋게 
 						$(function(){$('#recordRating'+i).barrating('show',{
@@ -780,6 +820,11 @@ $(document).ready(function(){
 				}
 				epiUl.html(str);
 				showEpiReviewPage(epiReviewCnt);
+				//내 리뷰가 바뀌면 그래프와 모두의 리뷰도 다시 읽는다 (처음 화면을 그릴 때는 이미 읽었으므로 건너뛴다)
+				if(publicReady){
+					publicReviewUI.reload();
+				}
+				publicReady=true;
 			});
 		}
 	}
@@ -835,6 +880,8 @@ $(document).ready(function(){
 				epiNumber:epiReviewModalInputEpiNumber.val(),
 				epiReview:$("#epiReviewTextModal").val().replace(/(?:\r\n|\r|\n)/g, '<br>'),
 				watchedDate:$("#watchedDateModal").val(),
+				shared:$("#epiSharedModal").is(":checked"),
+				spoiler:$("#epiSpoilerModal").is(":checked"),
 				userid:epiReviewModalInputUseridId.val(),
 				id:id
 			};
@@ -870,6 +917,8 @@ $(document).ready(function(){
 											epiNumber:i,
 											epiReview:$("#epiReviewTextModal").val().replace(/(?:\r\n|\r|\n)/g, '<br>'),
 											watchedDate:$("#watchedDateModal").val(),
+											shared:$("#epiSharedModal").is(":checked"),
+											spoiler:$("#epiSpoilerModal").is(":checked"),
 											userid:epiReviewModalInputUseridId.val()
 									}
 									epiReviewService.insert(epiReview,function(result){
@@ -922,6 +971,8 @@ $(document).ready(function(){
 			
 			
 			$("#epiReviewModal").data("id",epiReview.id);
+			$("#epiSharedModal").prop("checked",epiReview.shared);
+			$("#epiSpoilerModal").prop("checked",epiReview.spoiler);
 			$("#epiModalModBtn").show();
 			$("#epiModalRemoveBtn").show();
 			$("#epiModalRegisterBtn").hide();
@@ -963,6 +1014,8 @@ $(document).ready(function(){
 				epiNumber:$("#epiNumberModal").val(),
 				watchedDate:$("#watchedDateModal").val(),
 				score:epiReviewModalInputScore.val(),
+				shared:$("#epiSharedModal").is(":checked"),
+				spoiler:$("#epiSpoilerModal").is(":checked"),
 				userid:epiReviewModalInputUseridId.val()
 		};
 		if($("#epiReviewTextModal").val().length>1000){

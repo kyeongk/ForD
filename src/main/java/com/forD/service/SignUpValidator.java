@@ -35,6 +35,19 @@ public final class SignUpValidator {
 		return null;
 	}
 
+	//항목 하나만 따로 확인(인증번호 발송, 비밀번호 재설정에서 사용)
+	public static boolean isValidEmail(String email) {
+		return matches(EMAIL, email)&&email.length()<=100;
+	}
+	public static boolean isValidPassword(String password) {
+		return matches(PASSWORD, password);
+	}
+
+	//닉네임 규칙만 따로 확인(회원정보 수정에서 사용)
+	public static boolean isValidName(String name) {
+		return matches(NAME, name);
+	}
+
 	private static boolean matches(Pattern pattern, String value) {
 		return value!=null&&pattern.matcher(value).matches();
 	}

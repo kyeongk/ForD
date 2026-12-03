@@ -1,0 +1,59 @@
+# 로컬에서 한 번에 띄우기:  docker compose up --build
+#   -> http://localhost:8080
+#
+# DB 와 앱을 함께 띄우고, 처음 한 번 sql/schema.sql 과 sql/sample-data.sql 을 실행한다.
+# 선택 기능(소셜 로그인, 메일)의 키는 .env 파일에 넣는다. (.env.example 참고)
+
+services:
+  db:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      TZ: Asia/Seoul
+      MYSQL_DATABASE: ford
+      # 앱은 ford DB 에만 권한이 있는 계정으로 접속한다. root 비밀번호는 매번 무작위로 만들어지고 쓰지 않는다
+      MYSQL_USER: ford
+      MYSQL_PASSWORD: ${FORD_DB_PASSWORD:-ford-local-only}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+      # 데이터 폴더가 비어 있을 때(처음 띄울 때)만 이름 순서대로 실행된다
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./sql/sample-data.sql:/docker-entrypoint-initdb.d/2-sample-data.sql:ro
+    # DB 포트는 밖으로 열지 않는다. 앱 컨테이너만 접속할 수 있다
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=tcp -h 127.0.0.1 -u ford -e 'select 1' ford"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # 내 컴퓨터에서만 접속할 수 있게 한다
+      - "127.0.0.1:${FORD_PORT:-8080}:8080"
+    environment:
+      FORD_DB_URL: jdbc:mysql://db:3306/ford?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      FORD_DB_USERNAME: ford
+      FORD_DB_PASSWORD: ${FORD_DB_PASSWORD:-ford-local-only}
+      # 아래는 선택 기능. 비워 두면 해당 기능이 꺼진 채로 동작한다
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-}
+      KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
+      KAKAO_SCOPE: ${KAKAO_SCOPE:-profile_nickname}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+    volumes:
+      - upload-data:/data/upload
+
+volumes:
+  db-data:
+  upload-data:

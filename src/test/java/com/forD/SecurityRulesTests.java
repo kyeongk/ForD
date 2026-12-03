@@ -57,6 +57,37 @@ class SecurityRulesTests {
 	}
 
 	@Test
+	void socialLoginIsOffWithoutProviderKeys() throws Exception {
+		//키가 없으면 소셜 로그인 주소는 다른 보호된 주소와 똑같이 로그인 화면으로 간다
+		mvc.perform(get("/oauth2/authorization/google")).andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(get("/customLogin")).andExpect(
+				org.springframework.test.web.servlet.result.MockMvcResultMatchers.model().attribute("socialProviders", java.util.List.of()));
+	}
+
+	@Test
+	void mailFeaturesAreOffWithoutAMailAccount() throws Exception {
+		//메일 계정이 없으면 비밀번호 찾기 화면은 로그인 화면으로 돌려보내고, 인증번호도 보내지 않는다
+		mvc.perform(get("/member/findPw")).andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(post("/member/findPw/send").with(csrf()).param("userid", "drama01").param("userEmail", "a@example.com"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("off"));
+		mvc.perform(get("/member/signUp")).andExpect(
+				org.springframework.test.web.servlet.result.MockMvcResultMatchers.model().attribute("mailEnabled", false));
+	}
+
+	@Test
+	void emailCodeEndpointsRejectBadInputAndNeedCsrf() throws Exception {
+		mvc.perform(post("/member/email/send").with(csrf()).param("userEmail", "not-an-email"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("invalid"));
+		mvc.perform(post("/member/email/send").param("userEmail", "a@example.com"))
+				.andExpect(redirectedUrl("/accessError"));
+		mvc.perform(post("/member/findPw/reset").with(csrf()).param("userid", "drama01").param("userEmail", "a@example.com")
+				.param("code", "123456").param("userpw", "weak"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("invalid"));
+		//내 이메일 인증은 로그인이 필요하다
+		mvc.perform(post("/member/email/sendMine").with(csrf())).andExpect(redirectedUrl("/customLogin"));
+	}
+
+	@Test
 	void publicPagesStayOpen() throws Exception {
 		mvc.perform(get("/customLogin")).andExpect(status().isOk());
 		mvc.perform(get("/member/signUp")).andExpect(status().isOk());
@@ -97,5 +128,13 @@ class SecurityRulesTests {
 		//원본 이름이 ".." 이 되는 경우
 		mvc.perform(post("/deleteFile").with(user("admin1").roles("ADMIN")).with(csrf())
 				.param("fileName", "s_..").param("type", "image")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void likingAReviewNeedsLogin() throws Exception {
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/epireview/like/1").with(csrf()))
+				.andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/epireview/like/1").with(csrf()))
+				.andExpect(redirectedUrl("/customLogin"));
 	}
 }

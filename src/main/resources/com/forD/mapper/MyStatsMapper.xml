@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forD.mapper.MyStatsMapper">
+	<select id="getSummary" resultType="com.forD.domain.MyStatsDTO">
+		select
+			(select count(*) from watched_drama_tbl where userid=#{userid}) as watchedCount,
+			(select count(*) from watching_drama_tbl where userid=#{userid}) as watchingCount,
+			(select count(*) from wishes_drama_tbl where userid=#{userid}) as wishesCount,
+			(select count(*) from epi_review_tbl where userid=#{userid}) as reviewCount,
+			(select round(avg(score), 1) from epi_review_tbl where userid=#{userid}) as avgScore,
+			(select count(*) from epi_review_like_tbl l join epi_review_tbl r on r.id=l.reviewId
+				where r.userid=#{userid} and r.shared=1) as receivedLikes
+	</select>
+
+	<select id="getScoreCounts" resultType="com.forD.domain.MyStatsDTO$ScoreCount">
+		select score, count(*) as count from epi_review_tbl where userid=#{userid} group by score
+	</select>
+
+	<!-- 시청완료와 시청중에 함께 들어 있는 드라마는 한 번만 센다 -->
+	<select id="getTopBroadcasters" resultType="com.forD.domain.MyStatsDTO$NameCount">
+		select d.broadcastingName as name, count(*) as count
+		from (
+			select all_drama_id from watched_drama_tbl where userid=#{userid}
+			union
+			select all_drama_id from watching_drama_tbl where userid=#{userid}
+		) w join all_drama_tbl d on d.id=w.all_drama_id
+		group by d.broadcastingName
+		order by count desc, name asc
+		limit 3
+	</select>
+</mapper>

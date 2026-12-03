@@ -1406,6 +1406,133 @@ div#page-wrapper{
 	min-height: 930px;
 }
 
+/* 소셜 로그인 버튼 */
+.socialLoginDiv{
+	margin-top: 20px;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.socialLoginText{
+	position: relative;
+	margin: 0 0 15px;
+	text-align: center;
+	font-size: 12px;
+	color: #999;
+}
+.socialLoginText:before{
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	border-top: 1px solid #eee;
+}
+.socialLoginText span{
+	position: relative;
+	padding: 0 10px;
+	background-color: #fff;
+}
+.socialBtn{
+	margin-top: 8px;
+	font-size: 15px;
+	font-weight: 700;
+}
+.socialBtn i{
+	margin-right: 6px;
+}
+.socialGoogle{
+	color: #3c4043;
+	background-color: #fff;
+	border: 1px solid #dadce0;
+}
+.socialGoogle:hover, .socialGoogle:focus{
+	color: #3c4043;
+	background-color: #f7f8f8;
+}
+.socialKakao{
+	color: #191919;
+	background-color: #fee500;
+	border: 1px solid #fee500;
+}
+.socialKakao:hover, .socialKakao:focus{
+	color: #191919;
+	background-color: #f5dc00;
+}
+
+/* 이메일 인증, 비밀번호 찾기 */
+.emailVerifiedText{
+	display: inline-block;
+	padding-top: 7px;
+	color: #c184ff;
+	font-weight: 700;
+}
+.findPw{
+	display: block;
+	margin-top: 12px;
+	text-align: center;
+	font-size: 13px;
+	color: #999;
+}
+.socialLinkNewForm{
+	margin: 0;
+}
+.socialLinkNewBtn{
+	padding: 0;
+	font-size: 12px;
+	vertical-align: baseline;
+}
+/* 계정 연결(비밀번호 확인) 화면 */
+.socialLinkGuide{
+	margin-bottom: 18px;
+	line-height: 1.7;
+	font-family: 'Noto Sans KR', sans-serif;
+	color: #555;
+}
+.socialLinkSub{
+	margin: 18px 0 0;
+	font-size: 12px;
+	color: #999;
+}
+.socialLinkError{
+	color: #d9534f;
+}
+/* 마이페이지: 소셜 계정 연결 */
+.socialAccountDiv{
+	padding: 15px 20px 10px;
+	border-top: 1px solid #eee;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.socialAccountTitle{
+	margin: 0 0 12px;
+	font-size: 15px;
+	font-weight: 700;
+}
+.socialAccountRow{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.socialAccountName{
+	width: 90px;
+	font-weight: 700;
+}
+.socialAccountState{
+	flex: 1;
+	font-size: 13px;
+	color: #999;
+}
+.socialAccountState.linked{
+	color: #c184ff;
+}
+.socialAccountForm{
+	margin: 0;
+}
+.socialAccountHelp{
+	margin: 10px 0 0;
+	font-size: 12px;
+	color: #999;
+}
+
 /* 나의 편성표 */
 .scheduleWeek{
 	display: flex;
@@ -1511,4 +1638,301 @@ div#page-wrapper{
 	.scheduleNone{
 		margin: 5px 0;
 	}
+}
+
+/* ---------- 리뷰 공개/스포일러 옵션, 모두의 리뷰, 회차별 평균 평점 ---------- */
+.reviewOptions .reviewOption{
+	margin-right: 18px;
+	font-weight: normal;
+	cursor: pointer;
+}
+.reviewOptions .help-block{
+	font-size: 12px;
+}
+.reviewBadge{
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 7px;
+	border: 1px solid #c184ff;
+	border-radius: 10px;
+	font-size: 11px;
+	color: #8a3fd1;
+	background: #fff;
+}
+.reviewBadge.spoilerBadge{
+	border-color: #d2d2d2;
+	color: #777;
+}
+.headerNote{
+	margin-left: 8px;
+	font-size: 12px;
+	font-weight: normal;
+	color: #777;
+}
+.scoreChartBody{
+	padding: 10px 15px;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+#scoreChart{
+	position: relative;
+}
+#scoreChart svg{
+	display: block;
+	touch-action: pan-y;
+}
+#scoreChart svg:focus{
+	outline: 2px solid #c184ff;
+	outline-offset: 2px;
+}
+.chartEmpty{
+	margin: 30px 0;
+	text-align: center;
+	color: #777;
+}
+.chartTooltip{
+	position: absolute;
+	padding: 6px 10px;
+	border: 1px solid #e6e6e6;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0,0,0,.12);
+	font-size: 12px;
+	color: #777;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.chartTooltip strong{
+	display: block;
+	font-size: 14px;
+	color: #3c4043;
+}
+.scoreTableDetails{
+	margin-top: 6px;
+	font-size: 12px;
+	color: #777;
+}
+.scoreTableDetails summary{
+	cursor: pointer;
+}
+.scoreTable{
+	margin-top: 8px;
+	border-collapse: collapse;
+}
+.scoreTable th, .scoreTable td{
+	padding: 4px 16px 4px 0;
+	border-bottom: 1px solid #e6e6e6;
+	text-align: left;
+	font-variant-numeric: tabular-nums;
+	color: #3c4043;
+}
+.publicCount{
+	font-size: 13px;
+	color: #777;
+}
+.publicSort{
+	float: right;
+}
+.publicSort button{
+	padding: 2px 10px;
+	border: 1px solid #d2d2d2;
+	border-radius: 12px;
+	background: #fff;
+	font-size: 12px;
+	color: #777;
+}
+.publicSort button.active{
+	border-color: #c184ff;
+	background: #c184ff;
+	color: #fff;
+}
+.publicUl{
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.publicReview{
+	padding: 14px 15px;
+	border-bottom: 1px solid #e6e6e6;
+}
+.publicReview:last-child{
+	border-bottom: 0;
+}
+.publicReviewHead{
+	font-size: 12px;
+	color: #777;
+}
+.publicReviewHead span{
+	margin-right: 10px;
+}
+.publicReviewHead .publicEpi{
+	font-size: 14px;
+	font-weight: bold;
+	color: #3c4043;
+}
+.publicReviewHead .publicScore{
+	color: #8a3fd1;
+}
+.publicReviewHead .reviewBadge{
+	margin-left: 0;
+}
+.publicReviewBody{
+	position: relative;
+	margin: 8px 0 10px;
+	min-height: 28px;
+}
+.publicReviewText{
+	line-height: 1.6;
+	word-break: break-all;
+	color: #3c4043;
+}
+.publicReviewText.spoilerBlur{
+	filter: blur(6px);
+	user-select: none;
+}
+.spoilerReveal{
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: rgba(255,255,255,.55);
+	font-size: 13px;
+	color: #3c4043;
+}
+.likeBtn{
+	padding: 3px 12px;
+	border: 1px solid #d2d2d2;
+	border-radius: 14px;
+	background: #fff;
+	font-size: 12px;
+	color: #777;
+}
+.likeBtn.liked{
+	border-color: #c184ff;
+	color: #8a3fd1;
+}
+.likeBtn:disabled{
+	opacity: .6;
+	cursor: default;
+}
+.publicPaginationDiv{
+	overflow: hidden;
+}
+
+/* ---------- 마이페이지: 나의 시청 기록 ---------- */
+.myStatsPanel{
+	padding: 18px 20px;
+	font-family: 'Noto Sans KR', sans-serif;
+}
+.myStatsTitle{
+	margin: 0 0 14px;
+	font-size: 16px;
+	font-weight: bold;
+}
+.myStatsTiles{
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+.myStatsTile{
+	display: block;
+	padding: 10px 4px;
+	border: 1px solid #e6e6e6;
+	border-radius: 8px;
+	text-align: center;
+	color: #3c4043;
+}
+a.myStatsTile:hover, a.myStatsTile:focus{
+	border-color: #c184ff;
+	text-decoration: none;
+	color: #3c4043;
+}
+.myStatsValue{
+	display: block;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+.myStatsLabel{
+	display: block;
+	font-size: 12px;
+	color: #777;
+}
+.myStatsSubTitle{
+	margin: 22px 0 8px;
+	font-size: 13px;
+	font-weight: bold;
+}
+.myStatsEmpty{
+	margin: 18px 0 0;
+	font-size: 13px;
+	color: #777;
+}
+.scoreBars{
+	display: flex;
+	align-items: flex-end;
+	margin-bottom: 4px;
+}
+.scoreBarSlot{
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	outline: 0;
+}
+.scoreBarValue{
+	height: 16px;
+	font-size: 11px;
+	font-weight: 600;
+	color: #3c4043;
+}
+.scoreBarTrack{
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	width: 100%;
+	height: 90px;
+	padding: 0 1px;
+	border-bottom: 1px solid #e6e6e6;
+}
+.scoreBar{
+	display: block;
+	width: 100%;
+	max-width: 24px;
+	border-radius: 4px 4px 0 0;
+	background: #9b51e0;
+}
+.scoreBarSlot:hover .scoreBar, .scoreBarSlot:focus .scoreBar{
+	background: #c184ff;
+}
+.scoreBarLabel{
+	height: 22px;
+	padding-top: 5px;
+	font-size: 11px;
+	color: #777;
+	font-variant-numeric: tabular-nums;
+}
+.myStatsRank{
+	margin: 0;
+	padding-left: 20px;
+	font-size: 13px;
+	color: #3c4043;
+}
+.myStatsRank li{
+	padding: 2px 0;
+}
+.myStatsRank span{
+	margin-left: 6px;
+	color: #777;
+}
+/* 드라마 상세 화면 오른쪽의 각 구역. 앞 구역의 페이지 번호(float)가 다음 구역으로 넘어오지 않게 한다 */
+.getSection{
+	clear: both;
+}
+.getSection::after{
+	content: "";
+	display: table;
+	clear: both;
 }

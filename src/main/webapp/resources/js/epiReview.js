@@ -246,7 +246,15 @@ var epiReviewService=(function(){ //함수들이 epiReviewService에 저장됨
 		}
 		
 	};
+	//감상평을 화면에 넣을 때 쓴다. 글자는 글자 그대로 보이게 하고(태그로 해석되지 않게), 줄바꿈(<br>)만 되살린다
+	function toSafeHtml(text){
+		if(text==null){
+			return " ";
+		}
+		return $('<div>').text(text).html().replace(/&lt;br\s*\/?&gt;/gi,'<br>');
+	};
 	return {
+		toSafeHtml:toSafeHtml,
 		insert:insert,
 		getList:getList,
 		modifyScore:modifyScore,

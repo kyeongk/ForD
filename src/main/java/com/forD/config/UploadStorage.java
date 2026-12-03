@@ -21,8 +21,10 @@ public class UploadStorage {
 	}
 
 	//업로드 폴더 기준 상대경로를 실제 경로로 변환. "../" 등으로 폴더를 벗어나면 예외
+	//역슬래시(\)도 어느 운영체제에서든 폴더 구분자로 본다. Windows 에서 저장한 경로를 Linux 에서도 읽을 수 있고,
+	//"..\\..\\" 같은 경로가 Linux 에서 평범한 파일 이름으로 취급돼 검사를 지나치는 일도 없다
 	public Path resolve(String first, String... more) {
-		Path path = root.resolve(Paths.get(first, more)).normalize();
+		Path path = root.resolve(Paths.get(first, more).toString().replace('\\', '/')).normalize();
 		if (!path.startsWith(root)) {
 			throw new IllegalArgumentException("업로드 폴더 밖의 경로입니다.");
 		}
