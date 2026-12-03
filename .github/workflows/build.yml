@@ -38,7 +38,6 @@ jobs:
       FORD_DB_USERNAME: root
       FORD_DB_PASSWORD: ci-only-throwaway
       FORD_DB_IT: "true"
-      FORD_UPLOAD_DIR: ${{ runner.temp }}/ford-upload
 
     steps:
       - uses: actions/checkout@v4
@@ -53,4 +52,6 @@ jobs:
         run: MYSQL_PWD="$FORD_DB_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -uroot --default-character-set=utf8mb4 ford < sql/schema.sql
 
       - name: Build and test
+        env:
+          FORD_UPLOAD_DIR: ${{ runner.temp }}/ford-upload
         run: ./mvnw -B verify
