@@ -484,4 +484,115 @@
 	.scheduleAnytime .scheduleItem{
 		width: 100px;
 	}
+	/* ---------- 관리자 화면 ---------- */
+	/* 회원관리, 드라마관리 표: 칸을 좁게 접지 않고, 표만 옆으로 밀어서 본다 */
+	#memberAdmin{
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	#memberAdmin table{
+		white-space: nowrap;
+	}
+	.stateSearchSelect, .dayOfWeekSearch, .titleSearch{
+		display: flex;
+		flex-wrap: wrap;
+		margin-right: 0;
+	}
+	.memberSearchForm .searchDiv{
+		margin-bottom: 15px;
+	}
+	/* 드라마 등록, 수정: 넓은 화면용 최소 폭을 풀어 항목이 화면 안에서 줄바꿈되게 한다 */
+	.col-lg-3.stateDiv, .col-lg-3.totalEpiDiv, .col-lg-3.broadDiv, .col-lg-1.dateDiv{
+		min-width: 0;
+	}
+	.titleSearch{
+		flex-wrap: nowrap;
+	}
+	.panel-body .radio-inline, .panel-body .checkbox-inline,
+	.panel-body .radio-inline+.radio-inline, .panel-body .checkbox-inline+.checkbox-inline{
+		margin: 0 12px 8px 0;
+		line-height: 24px;
+	}
+	.bigPicture img{
+		width: 90vw;
+	}
+}
+/*
+ * 태블릿과 작은 노트북 보정.
+ * 머리말은 최소 폭이 840px 이라 그보다 좁으면 옆으로 넘치고 두 줄로 접혀 본문을 가렸다.
+ * 메인의 포스터 줄은 폭이 1610px 로 고정돼 있어 화면이 그보다 좁으면 페이지 전체가 옆으로 길어졌다.
+ */
+@media (min-width: 768px) and (max-width: 1719px){
+	.slideDiv{
+		width: auto;
+		max-width: 1610px;
+	}
+}
+@media (min-width: 768px) and (max-width: 991px){
+	/* 머리말: 여백과 글자를 줄여 한 줄에 담는다 */
+	nav.navbar.navbar-default.navbar-static-top{
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		height: 70px;
+	}
+	.navbar-header{
+		display: flex;
+		align-items: center;
+		flex: 0 0 auto;
+		float: none;
+	}
+	.navbar-brand, .navbar>.container .navbar-brand, .navbar>.container-fluid .navbar-brand{
+		float: none;
+		height: auto;
+		min-width: 0;
+		margin: 0 4px 0 16px;
+		padding: 0;
+		font-size: 40px;
+		line-height: 70px;
+	}
+	.menu{
+		height: 70px;
+	}
+	.firstMenu{
+		margin: 0;
+		padding-left: 6px;
+		white-space: nowrap;
+	}
+	.menu li{
+		margin: 0 6px;
+		font-size: 15px;
+	}
+	.userDiv{
+		flex: 1 1 auto;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		float: none;
+		min-width: 0;
+		height: 70px;
+		margin: 0 12px 0 0;
+		padding: 0;
+		white-space: nowrap;
+	}
+	.headerSearchForm{
+		flex: 0 1 215px;
+		min-width: 120px;
+		margin: 0 6px 0 8px;
+	}
+	.searchDiv{
+		display: flex;
+		width: auto;
+		margin-bottom: 0;
+	}
+	.searchDiv>.input-group-btn{
+		width: auto;
+	}
+	.userBtn{
+		flex: 0 0 auto;
+		margin: 0 3px;
+	}
+	.recordBtn, .userIcon{
+		flex: 0 0 auto;
+	}
 }

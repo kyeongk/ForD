@@ -9,6 +9,7 @@ import com.forD.mail.EmailCodeService.SendResult;
 import com.forD.mail.MailService;
 import com.forD.mail.SendLimiter;
 import com.forD.mapper.MemberMapper;
+import com.forD.service.MemberService;
 import com.forD.service.SignUpValidator;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -39,6 +40,7 @@ public class EmailController {
 	private MailService mailService;
 	private SendLimiter limiter;
 	private MemberMapper memberMapper;
+	private MemberService memberService;
 	private PasswordEncoder passwordEncoder;
 	private PersistentTokenRepository rememberMeTokens;
 
@@ -71,7 +73,7 @@ public class EmailController {
 		}
 		MemberVO probe=new MemberVO();
 		probe.setUserEmail(userEmail);
-		if(memberMapper.emailDupliChk(probe)>0) {
+		if(memberService.emailDupliChk(probe)>0) {
 			return "exists";
 		}
 		return sendResult(emailCodes.send(userEmail, EmailCodeService.SIGNUP));

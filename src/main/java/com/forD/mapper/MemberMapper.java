@@ -23,6 +23,7 @@ public interface MemberMapper {
 	public int remove(String userid);
 	public int idDupliChk(MemberVO member);
 	public int emailDupliChk(MemberVO member);
+	public int countVerifiedEmail(@Param("userEmail") String userEmail);
 	public String checkPw(String userid);
 	public int modifyByUser(MemberVO member);
 	public int modifyPwByUser(MemberVO member);

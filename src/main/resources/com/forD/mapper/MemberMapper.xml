@@ -94,6 +94,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <select id="emailDupliChk" resultType="int">
 	select count(*) from member_tbl where userEmail=#{userEmail}
 </select>
+<!-- 그 이메일을 "인증까지 마친" 회원 수. 메일 인증을 쓰는 동안에는 이쪽으로 중복을 판단한다 -->
+<select id="countVerifiedEmail" resultType="int">
+	select count(*) from member_tbl where userEmail=#{userEmail} and emailVerified=1
+</select>
 <!-- 비밀번호 일치여부확인 -->
 <select id="checkPw" resultType="String" parameterType="String">
 	select userpw from member_tbl where userid=#{userid}
