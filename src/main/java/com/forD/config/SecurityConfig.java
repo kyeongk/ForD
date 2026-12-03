@@ -68,7 +68,7 @@ public class SecurityConfig {
 						"/member/signUp", "/member/idDupliChk", "/member/emailDupliChk", "/social/link", "/social/link/new",
 						"/member/email/send", "/member/email/check",
 						"/member/findPw", "/member/findPw/send", "/member/findPw/reset",
-						"/record/list", "/record/search", "/record/get",
+						"/record/list", "/record/search", "/record/get", "/epireview/public/**",
 						"/notice", "/FAQ", "/display").permitAll()
 				//그 외에는 전부 로그인 필요 (새 URL을 추가하면 기본적으로 막힘)
 				.anyRequest().authenticated())

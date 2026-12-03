@@ -53,7 +53,17 @@ create table epi_review_tbl(
     watchedDate datetime,
     regDate datetime default now() NOT NULL,
     modifyDate datetime,
-    userid varchar(50) NOT NULL
+    userid varchar(50) NOT NULL,
+    shared tinyint(1) default 0 NOT NULL,  -- 다른 회원에게 공개할지. 기본은 비공개(나만 보기)
+    spoiler tinyint(1) default 0 NOT NULL, -- 스포일러 포함. 공개 목록에서 가려서 보여준다
+    key idx_epi_review_shared (all_drama_id, shared)
+);
+-- 공개된 회차별 리뷰에 눌러준 공감. 한 회원이 리뷰 하나에 한 번만 누를 수 있다
+create table epi_review_like_tbl(
+	reviewId int NOT NULL,
+    userid varchar(50) NOT NULL,
+    regDate datetime default now() NOT NULL,
+    primary key (reviewId, userid)
 );
 create table attach_tbl(
 	uuid varchar(100) not null,
@@ -129,6 +139,8 @@ alter table wishes_drama_tbl add constraint fk_wishes_drama_tbl
 foreign key (all_drama_id) references all_drama_tbl(id) on delete cascade on update cascade;
 alter table watching_drama_tbl add constraint fk_watching_drama_tbl
 foreign key (all_drama_id) references all_drama_tbl(id) on delete cascade on update cascade;
+alter table epi_review_like_tbl add constraint fk_epi_review_like_tbl
+foreign key (reviewId) references epi_review_tbl(id) on delete cascade on update cascade;
 
 -- 회원 외래키 설정
 alter table watched_drama_tbl add constraint fk_m_watched_drama_tbl
@@ -144,4 +156,6 @@ foreign key (userid) references member_tbl(userid) on delete cascade on update c
 alter table member_auth_tbl add constraint fk_m_member_auth_tbl
 foreign key (userid) references member_tbl(userid) on delete cascade on update cascade;
 alter table member_social_tbl add constraint fk_m_member_social_tbl
+foreign key (userid) references member_tbl(userid) on delete cascade on update cascade;
+alter table epi_review_like_tbl add constraint fk_m_epi_review_like_tbl
 foreign key (userid) references member_tbl(userid) on delete cascade on update cascade;

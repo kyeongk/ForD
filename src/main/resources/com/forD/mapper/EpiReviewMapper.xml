@@ -13,7 +13,7 @@
 		select count(*) from epi_review_tbl where all_drama_id=#{all_drama_id} and userid=#{userid}
 	</select>
 	<insert id="insert">
-		insert into epi_review_tbl (all_drama_id,score,epiNumber,epiReview,watchedDate,userid) values (#{all_drama_id}, #{score}, #{epiNumber},#{epiReview}, #{watchedDate}, #{userid})
+		insert into epi_review_tbl (all_drama_id,score,epiNumber,epiReview,watchedDate,userid,shared,spoiler) values (#{all_drama_id}, #{score}, #{epiNumber},#{epiReview}, #{watchedDate}, #{userid}, #{shared}, #{spoiler})
 	</insert>
 
 	<!-- 수정/삭제/조회는 본인이 쓴 리뷰만 가능하도록 항상 userid 조건을 함께 건다 -->
@@ -28,6 +28,8 @@
 		watchedDate=#{watchedDate},
 		score=#{score},
 		epiNumber=#{epiNumber},
+		shared=#{shared},
+		spoiler=#{spoiler},
 		modifyDate=sysdate()
 		where id=#{id} and userid=#{userid}
 	</update>

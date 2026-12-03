@@ -129,4 +129,12 @@ class SecurityRulesTests {
 		mvc.perform(post("/deleteFile").with(user("admin1").roles("ADMIN")).with(csrf())
 				.param("fileName", "s_..").param("type", "image")).andExpect(status().isNotFound());
 	}
+
+	@Test
+	void likingAReviewNeedsLogin() throws Exception {
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/epireview/like/1").with(csrf()))
+				.andExpect(redirectedUrl("/customLogin"));
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/epireview/like/1").with(csrf()))
+				.andExpect(redirectedUrl("/customLogin"));
+	}
 }

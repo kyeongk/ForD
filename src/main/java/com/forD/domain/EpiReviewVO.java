@@ -20,6 +20,10 @@ public class EpiReviewVO {
 	private Date modifyDate;
 	private String viewState;
 	private String userid;
+	//다른 회원에게 공개할지 (기본은 나만 보기)
+	private boolean shared;
+	//스포일러 포함 여부
+	private boolean spoiler;
 	
 
 }

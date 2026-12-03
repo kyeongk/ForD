@@ -128,6 +128,47 @@
 	            </c:if>
 
         </div>
+        <%-- 나의 시청 기록 요약: 본인 화면에서만 보인다 --%>
+        <c:if test="${ownInfo and not empty myStats }">
+        <div class="panel panel-default myStatsPanel">
+        	<h4 class='myStatsTitle'>나의 시청 기록</h4>
+        	<div class='myStatsTiles'>
+        		<a class='myStatsTile' href='/watched/list'><span class='myStatsValue'>${myStats.watchedCount }</span><span class='myStatsLabel'>시청완료</span></a>
+        		<a class='myStatsTile' href='/watching/list'><span class='myStatsValue'>${myStats.watchingCount }</span><span class='myStatsLabel'>시청중</span></a>
+        		<a class='myStatsTile' href='/wishes/list'><span class='myStatsValue'>${myStats.wishesCount }</span><span class='myStatsLabel'>시청예정</span></a>
+        		<div class='myStatsTile'><span class='myStatsValue'>${myStats.reviewCount }</span><span class='myStatsLabel'>회차 리뷰</span></div>
+        		<div class='myStatsTile'><span class='myStatsValue'><c:choose><c:when test="${myStats.avgScore != null }">${myStats.avgScore }</c:when><c:otherwise>-</c:otherwise></c:choose></span><span class='myStatsLabel'>평균 별점</span></div>
+        		<div class='myStatsTile'><span class='myStatsValue'>${myStats.receivedLikes }</span><span class='myStatsLabel'>받은 공감</span></div>
+        	</div>
+        	<c:choose>
+        	<c:when test="${myStats.nothingToShow }">
+        		<p class='myStatsEmpty'>아직 기록이 없습니다. 드라마를 담고 회차별 리뷰를 남겨보세요.</p>
+        	</c:when>
+        	<c:otherwise>
+        	<c:if test="${myStats.reviewCount > 0 }">
+        	<h5 class='myStatsSubTitle'>내가 준 별점 분포 <span class='headerNote'>회차 리뷰 수</span></h5>
+        	<div class='scoreBars'>
+        		<c:forEach items="${myStats.scoreBars }" var="bar">
+        		<div class='scoreBarSlot' tabindex='0' title='별점 ${bar.label() } : ${bar.count() }개' aria-label='별점 ${bar.label() } : ${bar.count() }개'>
+        			<span class='scoreBarValue'><c:if test="${bar.top() }">${bar.count() }</c:if></span>
+        			<span class='scoreBarTrack'><span class='scoreBar' style='height:${bar.heightPercent() }%'></span></span>
+        			<span class='scoreBarLabel'>${bar.label() }</span>
+        		</div>
+        		</c:forEach>
+        	</div>
+        	</c:if>
+        	<c:if test="${not empty myStats.topBroadcasters }">
+        	<h5 class='myStatsSubTitle'>많이 본 방송사</h5>
+        	<ol class='myStatsRank'>
+        		<c:forEach items="${myStats.topBroadcasters }" var="each">
+        		<li><c:out value="${each.name }"/> <span>${each.count }편</span></li>
+        		</c:forEach>
+        	</ol>
+        	</c:if>
+        	</c:otherwise>
+        	</c:choose>
+        </div>
+        </c:if>
     </div>
 </div>
       

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forD.mapper.PublicReviewMapper">
+	<!-- 공개 목록에 나오는 조건: 작성자가 공개로 표시했고, 감상평이 있는 리뷰 -->
+	<sql id="publicReviews">
+		r.all_drama_id=#{all_drama_id} and r.shared=1 and r.epiReview is not null and trim(r.epiReview)!=''
+	</sql>
+
+	<!-- 작성자의 아이디는 꺼내지 않고, 닉네임은 첫 글자만 남긴다 -->
+	<select id="getList" resultType="com.forD.domain.PublicReviewDTO">
+		select r.id, r.epiNumber, r.score, r.epiReview, r.spoiler, r.regDate,
+			concat(left(m.uname, 1), '**') as writer,
+			(select count(*) from epi_review_like_tbl l where l.reviewId=r.id) as likeCount,
+			<choose>
+				<when test="viewer != null">
+					exists(select 1 from epi_review_like_tbl l where l.reviewId=r.id and l.userid=#{viewer}) as liked,
+					(r.userid=#{viewer}) as mine
+				</when>
+				<otherwise>
+					0 as liked, 0 as mine
+				</otherwise>
+			</choose>
+		from epi_review_tbl r join member_tbl m on m.userid=r.userid
+		where <include refid="publicReviews"/>
+		order by
+		<if test="byLikes">likeCount desc,</if>
+		r.regDate desc, r.id desc
+		limit #{cri.skipCount}, #{cri.amount}
+	</select>
+	<select id="getTotalCount" resultType="int">
+		select count(*) from epi_review_tbl r where <include refid="publicReviews"/>
+	</select>
+
+	<!-- 회차별 평균 평점. 공개 여부와 상관없이 모든 회차별 리뷰의 평점을 쓴다(개별 리뷰는 드러나지 않는다) -->
+	<select id="getEpisodeScores" resultType="com.forD.domain.EpisodeScoreDTO">
+		select epiNumber, round(avg(score), 2) as avgScore, count(*) as reviewCount
+		from epi_review_tbl
+		where all_drama_id=#{all_drama_id}
+		group by epiNumber
+		order by epiNumber
+	</select>
+
+	<select id="countLikeable" resultType="int">
+		select count(*) from epi_review_tbl
+		where id=#{reviewId} and shared=1 and userid!=#{userid}
+	</select>
+	<!-- 조건을 insert 문 안에서 다시 확인한다. 확인과 저장 사이에 리뷰가 비공개로 바뀌어도 공감이 들어가지 않는다 -->
+	<insert id="like">
+		insert ignore into epi_review_like_tbl (reviewId, userid)
+		select id, #{userid} from epi_review_tbl
+		where id=#{reviewId} and shared=1 and userid!=#{userid}
+	</insert>
+	<delete id="unlike">
+		delete from epi_review_like_tbl where reviewId=#{reviewId} and userid=#{userid}
+	</delete>
+	<select id="countLikes" resultType="int">
+		select count(*) from epi_review_like_tbl where reviewId=#{reviewId}
+	</select>
+	<select id="isLiked" resultType="int">
+		select count(*) from epi_review_like_tbl where reviewId=#{reviewId} and userid=#{userid}
+	</select>
+</mapper>

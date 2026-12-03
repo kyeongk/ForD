@@ -33,3 +33,19 @@ create table email_code_tbl(
     sentAt datetime NOT NULL,
     primary key (email, purpose)
 );
+
+-- 4) 리뷰 공개, 스포일러 표시, 공감
+--    기존 리뷰는 모두 비공개로 남는다. 공개는 작성자가 리뷰마다 직접 켠다
+alter table epi_review_tbl add shared tinyint(1) default 0 NOT NULL;
+alter table epi_review_tbl add spoiler tinyint(1) default 0 NOT NULL;
+alter table epi_review_tbl add key idx_epi_review_shared (all_drama_id, shared);
+create table epi_review_like_tbl(
+	reviewId int NOT NULL,
+    userid varchar(50) NOT NULL,
+    regDate datetime default now() NOT NULL,
+    primary key (reviewId, userid)
+);
+alter table epi_review_like_tbl add constraint fk_epi_review_like_tbl
+foreign key (reviewId) references epi_review_tbl(id) on delete cascade on update cascade;
+alter table epi_review_like_tbl add constraint fk_m_epi_review_like_tbl
+foreign key (userid) references member_tbl(userid) on delete cascade on update cascade;

@@ -19,8 +19,14 @@ Web page where you can record your reviews on each episode of the drama. (2021.0
 - 회차별 리뷰: 회차마다 평점, 감상평, 시청 날짜 기록
 - 정주행(다시 보기) 기록
 - 시청완료한 드라마에 총평과 평점 남기기 → 드라마 평균 평점에 반영
-
 - 나의 편성표: 시청중인 드라마를 방영 요일별로 보기
+- 나의 시청 기록: 마이페이지에서 담은 드라마 수, 회차 리뷰 수, 평균 별점, 받은 공감, 별점 분포, 많이 본 방송사 확인
+
+**모두의 리뷰** (보는 것은 로그인 없이 가능)
+- 회차별 리뷰는 기본적으로 나만 보고, 리뷰마다 "다른 회원에게 공개"를 켠 것만 드라마 화면의 '모두의 리뷰'에 나옵니다. 작성자는 닉네임의 첫 글자만 표시됩니다.
+- 공감: 다른 회원의 공개 리뷰에 공감을 누르고, 공감순·최신순으로 정렬
+- 스포일러 가리기: "스포일러 포함"으로 표시한 리뷰는 흐리게 가려지고, 눌러야 보입니다.
+- 회차별 평균 평점 그래프: 회차마다 모든 회원이 준 평점의 평균을 꺾은선으로 보여줍니다. (표로도 볼 수 있음)
 
 **회원**
 - 회원가입(아이디·이메일 중복 확인), 로그인, 로그인 유지
@@ -65,10 +71,16 @@ docker compose up --build
 - 데이터와 업로드한 포스터는 Docker 볼륨에 남습니다. 끄려면 `docker compose down`, 데이터까지 지우려면 `docker compose down -v` 를 실행합니다.
 - 소셜 로그인이나 메일 발송을 켜려면 [`.env.example`](.env.example)을 `.env` 로 복사해 키를 채웁니다. `.env` 는 git에 올라가지 않습니다.
 
-관리자 계정은 회원가입을 한 뒤 아래 명령으로 권한을 바꿉니다.
+관리자 계정은 회원가입을 한 뒤 DB에 접속해 권한을 바꿉니다. (아래 명령은 PowerShell과 bash 모두에서 그대로 쓸 수 있습니다)
 
 ```bash
-docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -uford ford -e "update member_auth_tbl set auth=\"ROLE_ADMIN\" where userid=\"내 아이디\""'
+docker compose exec db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -uford ford'
+```
+
+MySQL 프롬프트가 뜨면 아래 문장을 실행하고 `exit` 로 나옵니다.
+
+```sql
+update member_auth_tbl set auth = 'ROLE_ADMIN' where userid = '내 아이디';
 ```
 
 ## 로컬에서 직접 실행하기

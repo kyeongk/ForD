@@ -13,6 +13,7 @@ import com.forD.domain.PageDTO;
 import com.forD.mail.MailService;
 import com.forD.security.social.SocialAccountService;
 import com.forD.service.MemberService;
+import com.forD.service.MyStatsService;
 import com.forD.service.SignUpValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -40,6 +41,7 @@ public class MemberController {
 	private PasswordEncoder pwdEncoder;
 	private SocialAccountService socialAccounts;
 	private MailService mailService;
+	private MyStatsService myStats;
 	//회원가입창으로 이동
 	@GetMapping("/signUp")
 	public void signUp() {
@@ -105,6 +107,7 @@ public class MemberController {
 		model.addAttribute("ownInfo", own);
 		if(own) {
 			model.addAttribute("socialLinks", socialAccounts.linkedProviders(userid));
+			model.addAttribute("myStats", myStats.get(userid));
 		}
 		if(social!=null) {
 			model.addAttribute("socialMessage", switch(social) {
